@@ -11,7 +11,7 @@ function pChanges(){
  const who=`<div class="pwho" role="group" aria-label="Choisir un candidat">${CORD.map(c=>`<button type="button" data-psel="${c}" aria-pressed="${PSEL===c}">${NAME[c]}</button>`).join("")}</div>`;
  if(!PSEL)return who+`<p class="muted">Choisis un candidat, ici ou sur un panneau de l'étape 1.</p>`;
  return who+`<div class="ppanels">${topChanges(PSEL).map(([t,l],i)=>`<div class="ppan"><span class="pn">${i+1}</span><div><small>${t}</small>${esc(l)}</div></div>`).join("")}</div>
- <a class="go" href="#fiche-${PSEL}" data-copen="${PSEL}">Voir la fiche complète de ${NAME[PSEL]} →</a>`}
+ <a class="go" href="#fiche-${PSEL}" data-fiche="${PSEL}">Voir la fiche complète de ${NAME[PSEL]} →</a>`}
 function pQuestions(){return PQ.map(id=>Q.find(q=>q.qid===id)).filter(Boolean).map(q=>`<div class="pq rv"><small class="muted">${THNAME[q.theme]||""}</small><h3>${esc(q.text)}</h3>
  <div class="pqa" role="group" aria-label="Ton avis">${[-2,-1,0,1,2].map(v=>`<button type="button" data-pq="${q.qid}" data-v="${v}" aria-pressed="${S.a[q.qid]===v}">${["Tout à fait contre","Plutôt contre","Neutre","Plutôt pour","Tout à fait pour"][v+2]}</button>`).join("")}</div></div>`).join("")}
 function pResult(){const n=nAnswered();
