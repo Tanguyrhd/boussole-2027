@@ -16,8 +16,8 @@ WEB = ROOT / "data/web"; WEB.mkdir(parents=True, exist_ok=True)
 CANDS = [("le_pen", "le-pen", "marine-le-pen"), ("melenchon", "melenchon", "jean-luc-melenchon"),
          ("glucksmann", "glucksmann", "raphael-glucksmann"), ("philippe", "philippe", "edouard-philippe"),
          ("attal", "attal", "gabriel-attal"), ("retailleau", "retailleau", "bruno-retailleau"),
-         ("zemmour", "zemmour", "eric-zemmour"), ("tondelier", "tondelier", "marine-tondelier"),
-         ("roussel", "roussel", "fabien-roussel"), ("ruffin", "ruffin", "francois-ruffin")]
+         ("zemmour", "zemmour", "eric-zemmour"), ("roussel", "roussel", "fabien-roussel"),
+         ("lisnard", "lisnard", "david-lisnard"), ("devillepin", "devillepin", "dominique-de-villepin")]
 EXTRA = {"jordan-bardella": "bardella"}  # pressenti Premier ministre : affaires et fact-checks seulement
 PG2ID = {pg: mv for mv, _, pg in CANDS} | EXTRA
 
