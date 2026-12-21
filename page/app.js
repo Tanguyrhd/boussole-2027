@@ -445,7 +445,7 @@ function renderMethode(){
  <p class="src">Code source : <a href="${REPO}" target="_blank" rel="noopener">${REPO.replace("https://","")}</a></p></div>`;
 }
 
-function show(v){document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));document.querySelectorAll("section.view").forEach(s=>s.hidden=s.id!=="v-"+v);if(v==="affinite")renderAff();if(v==="votes")renderEP();if(v==="duel")renderDuel()}
+function show(v){document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));document.querySelectorAll("section.view").forEach(s=>s.hidden=s.id!=="v-"+v);if(v==="affinite")renderAff();if(v==="votes")renderEP();if(v==="duel")renderDuel();if(v==="programmes")renderProg()}
 document.querySelector("nav.tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(b)show(b.dataset.v)});
 
 const pop=document.getElementById("pop");
@@ -499,5 +499,5 @@ Promise.all(["questions","affaires","factchecks","meta","europarl","an"].map(n=>
 .then(([q,a,f,m,ep,an])=>{Q=q;AFF=a;FC=f;META=m;EP=ep;AN=an;
  document.getElementById("stamp").innerHTML=`Données du ${esc(m.built_at)}<br>1er tour : 18 avril 2027<br>2nd tour : 2 mai 2027`;
  renderCartes();renderThemes();renderEP();renderJustice();renderFC();renderContro();renderMethode();
- const h0=(location.hash||"").slice(1);if(["cartes","themes","affinite","duel","votes","justice","factchecks","controverses","methode"].includes(h0))show(h0);})
+ const h0=(location.hash||"").slice(1);if(["cartes","programmes","themes","affinite","duel","votes","justice","factchecks","controverses","methode"].includes(h0))show(h0);})
 .catch(err=>{document.getElementById("v-themes").innerHTML=`<p class="note">Les données n'ont pas pu être chargées (${esc(err.message)}). Recharge la page ; si le problème persiste, les fichiers de données manquent dans la publication.</p>`});
