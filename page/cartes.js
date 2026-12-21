@@ -229,10 +229,8 @@ const zonesLegend=()=>ZONES.filter(z=>z[2].some(c=>CORD.includes(c))).map(([t,co
 /* Page « Candidats » : l'hémicycle ; une place ouvre la carte du candidat. */
 function renderCartes(){
  document.getElementById("v-cartes").innerHTML=`<div class="block"><h1 class="ptitle">Les candidats, à leur place</h1>
- <p class="lede">Chaque candidat est assis comme dans l'hémicycle, de la gauche vers la droite. Touche une place pour ouvrir sa carte : ce qu'il ou elle changerait et où il ou elle se situe sur six grandes questions. Retourne la carte pour ses mesures phares et les votes de son parti, ou ouvre sa fiche complète.</p></div>
- <div class="hemi" role="group" aria-label="Hémicycle des candidats">`+HEMI_SVG.replace('<path d="M73,104',zonesSVG()+'<path d="M73,104')+`${CORD.map(seatHTML).join("")}<div class="hemi-lab">${zonesLegend()}</div></div>
- ${progStrip()}
- ${METHODE_FICHE}`;
+ <p class="lede">Les candidats sont placés de la gauche vers la droite, comme dans l'hémicycle. Touche une place pour ouvrir sa carte, retourne-la pour ses mesures phares, puis ouvre sa fiche complète.</p></div>
+ <div class="hemi" role="group" aria-label="Hémicycle des candidats">`+HEMI_SVG.replace('<path d="M73,104',zonesSVG()+'<path d="M73,104')+`${CORD.map(seatHTML).join("")}<div class="hemi-lab">${zonesLegend()}</div></div>`;
  if(CM.open)openCard(CM.open);
 }
 /* Fiche candidat : une page à elle, avec un sommaire. */

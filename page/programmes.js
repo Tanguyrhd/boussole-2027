@@ -110,12 +110,6 @@ function progHTML(c){
  <p><button class="linkbtn" data-progcmp="1">Comparer avec les autres candidats, thème par thème</button></p></div>`;
 }
 /* Sous l'hémicycle : où en est le programme de chacun, un clic ouvre sa fiche. */
-function progStrip(){
- return `<div class="block"><h3>Où en sont les programmes</h3>
- <div class="legend"><span><span class="tag ok">${PST.complet[0]}</span> document complet</span><span><span class="tag old">${PST.partiel[0]}</span> mesures publiées par morceaux</span><span><span class="tag thin">${PST.aucun[0]}</span> déclarations seulement</span></div>
- <div class="pgpick" role="group" aria-label="Programmes des candidats">${CORD.map(id=>{const k=progMeasures(id).reduce((s,[,l])=>s+l.length,0),c=C.find(x=>x[0]===id);return `<button class="pgc" data-fiche="${id}"><b>${c[1]}</b><span class="fam">${esc(c[2])}</span>${progPill(id)}<span class="mono pgn">${k} mesure${k>1?"s":""}</span></button>`}).join("")}</div>
- <p class="src">Clique sur un candidat pour ouvrir sa fiche : tout son programme, thème par thème, avec les sources.</p></div>`;
-}
 document.addEventListener("click",e=>{
  if(e.target.closest("[data-progcmp]")){show("themes");window.scrollTo&&window.scrollTo(0,0)}
 });
