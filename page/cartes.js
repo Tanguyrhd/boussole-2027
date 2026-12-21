@@ -175,9 +175,9 @@ function cardHTML(c){
   <button class="cflip" data-cflip="${c}">Retourner la carte ↻</button></div>`;
  return `<article class="ccardx${flipped?" flipped":""}" style="--pc:${pm.col}" aria-label="Carte ${NAME[c]}"><div class="cinner">${front}${back}</div></article>`;
 }
-/* Hémicycle : les 10 candidats assis de la gauche vers la droite, sur deux rangées ; un clic ouvre la carte en grand. */
+/* Hémicycle : les candidats assis de la gauche vers la droite (un angle par rang), sur deux rangées alternées ; un clic ouvre la carte en grand. */
 const SEATS=(()=>{const pts=[];
- for(const [k,r] of [[4,0.6],[6,1]])for(let i=0;i<k;i++){const t=Math.PI*(1-(i+0.5)/k);pts.push({x:50+44*r*Math.cos(t),y:94-84*r*Math.sin(t),t})}
+ const N=CORD.length;for(let i=0;i<N;i++){const t=Math.PI*(1-(i+0.5)/N),r=i%2?0.72:1;pts.push({x:50+44*r*Math.cos(t),y:94-84*r*Math.sin(t),t})} /* angle = rang gauche-droite ; rangées alternées pour éviter les chevauchements */
  pts.sort((a,b)=>b.t-a.t); /* de gauche à droite, toutes rangées confondues */
  const out={};CORD.forEach((c,i)=>out[c]=pts[i]);return out})();
 function seatHTML(c){const pm=PMETA[c],p=SEATS[c],party=CM.mode==="parti";
