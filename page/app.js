@@ -211,7 +211,7 @@ function renderEP(){
   prox=`<details class="block pprox"${PV.cmp?" open":""}><summary><h3>En plus : avec qui vote ${pName(c,ch)} ?</h3></summary>
   <p class="src">Part des votes où les deux partis ont eu la même position, amendements compris. Deux oppositions votent souvent « contre » ensemble pour des raisons opposées : un fort accord ne veut pas dire mêmes idées. Touche une barre pour voir les votes où ils se séparent.</p>${bars}
   ${PV.cmp&&PV.cmp!==c&&P.includes(PV.cmp)?cmpHTML(c,PV.cmp,ch):""}</details>`}
- box.innerHTML=head+`<div class="block" id="p-qui">${pick}<div class="pswitch">${where}</div></div>
+ box.innerHTML=head+`<div class="block" id="pv-pick">${pick}<div class="pswitch">${where}</div></div>
  <div class="block"><h3>${NAME[c]}${has?` · ${pName(c,ch)}`:""}</h3>${nogrp}${intro}<div class="pths">${candThemes(c,ch)}</div></div>${prox}`;
 }
 /* Dans Votes : les votes où deux partis se séparent, affichés sous les barres (on reste sur la page). */

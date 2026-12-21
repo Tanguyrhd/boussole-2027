@@ -15,7 +15,7 @@ SITE = P.parent / "docs"  # dossier servi par GitHub Pages
 DOMAIN = "boussolepresidentielle.fr"
 r = lambda n: (P / n).read_text(encoding="utf-8")
 inner_head = r("head.html") + r("base.css") + "\n" + r("extra.css") + "\n" + r("design.css")
-inner_body = r("body.html") + "\n<script>\n" + r("glossaire.js") + r("app.js") + r("cartes.js") + r("programmes.js") + r("parcours.js") + "\n</script>\n"
+inner_body = r("body.html") + "\n<script>\n" + r("glossaire.js") + r("app.js") + r("cartes.js") + r("programmes.js") + r("bios.js") + r("parcours.js") + "\n</script>\n"
 
 STATIC_HEAD = """<!doctype html>
 <html lang="fr">

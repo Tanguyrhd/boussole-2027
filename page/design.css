@@ -232,5 +232,31 @@ body.home .footlinks{margin-top:30px}
 .pprox>summary h3{display:inline}
 .pprox>summary::after{content:" ▾";color:var(--muted)}
 .pprox[open]>summary::after{content:" ▴"}
-#p-qui .pswitch{margin-top:12px}
+#pv-pick .pswitch{margin-top:12px}
+/* Accueil : présentation d'un candidat (étape 1) */
+#bmodal{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+#bmodal[hidden]{display:none}
+.bm-box{width:min(560px,100%);overflow-x:hidden}
+.bio{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:20px 20px 14px}
+.bio-h{display:flex;gap:12px;align-items:center;margin-bottom:12px;padding-right:36px}
+.bio-dot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--pc)}
+.bio-h h2{font-size:1.35rem;margin:0}
+.bio-h p{margin:0;color:var(--muted)}
+.bio dl{margin:0;display:grid;gap:10px}
+.bio-r{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;border-top:1px solid var(--line);padding-top:10px}
+.bio dt{font-weight:600;font-size:.88rem;color:var(--muted)}
+.bio dd{margin:0}
+.bio dd ul{margin:0;padding-left:1.1em}
+.bio-s{margin:12px 0 0}
+@media (max-width:560px){.bio-r{grid-template-columns:1fr;gap:2px}}
+.bm-act{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.bm-act .btn{flex:1 1 auto;text-align:center;box-sizing:border-box}
+/* Accueil : aperçus des étapes 3 et 4 */
+.pvprev{display:grid;gap:8px;margin:12px 0 16px}
+.pvp{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;border-top:1px solid currentColor;border-color:color-mix(in srgb,currentColor 18%,transparent);padding-top:8px;font-size:.95rem}
+.pvp .mono{opacity:.7;font-size:.8rem;padding-top:2px}
+@media (max-width:560px){.pvp{grid-template-columns:minmax(0,1fr) auto}.pvp .mono{grid-column:1/-1}}
+.pjprev{display:flex;flex-wrap:wrap;gap:24px;margin:12px 0}
+.pjn{display:flex;flex-direction:column;max-width:220px}
+.pjn b{font-size:2.2rem;line-height:1}
 </style>
