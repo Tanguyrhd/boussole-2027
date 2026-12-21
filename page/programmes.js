@@ -96,24 +96,26 @@ const PROG={
  devillepin:{st:"complet",note:"« Réussir à nouveau » : 258 propositions en quatre parties, publiées le 20 novembre 2026 avec sa déclaration de candidature.",docs:[["Le programme sur lafrancehumaniste.fr","https://lafrancehumaniste.fr/programme/reussir-a-nouveau/"],["Résumé de LCP (20/11/2026)",LCP_VIL]]}
 };
 
-let PR={c:null};
+/* Le programme d'un candidat : affiché sous sa carte, dans la fenêtre qui s'ouvre depuis l'hémicycle. */
 function progMeasures(c){return THEMES.map(t=>[t,t.ms.filter(m=>m[0]===c)])}
-function renderProg(){
- const ids=C.map(c=>c[0]); if(!PR.c||!ids.includes(PR.c))PR.c=ids[0];
- const pill=c=>{const p=PROG[c];return p?`<span class="tag ${PST[p.st][1]}">${PST[p.st][0]}</span>`:""};
- const pick=`<div class="pgpick" role="group" aria-label="Candidats">${C.map(([id,n,party])=>{const k=progMeasures(id).reduce((s,[,l])=>s+l.length,0);return `<button class="pgc" data-prog="${id}" aria-pressed="${id===PR.c}"><b>${n}</b><span class="fam">${esc(party)}</span>${pill(id)}<span class="mono pgn">${k} mesure${k>1?"s":""}</span></button>`}).join("")}</div>`;
- const c=PR.c, p=PROG[c]||{docs:[],note:""}, party=C.find(x=>x[0]===c)[2];
+function progPill(c){const p=PROG[c];return p?`<span class="tag ${PST[p.st][1]}">${PST[p.st][0]}</span>`:""}
+function progHTML(c){
+ const p=PROG[c]||{docs:[],note:""}, party=C.find(x=>x[0]===c)[2];
  const by=progMeasures(c), have=by.filter(([,l])=>l.length), none=by.filter(([,l])=>!l.length);
- const detail=`<div class="card pgcard"><h3>${NAME[c]} <span class="fam">${esc(party)}</span>${pill(c)}</h3>
+ return `<div class="card pgcard"><h3>Son programme ${progPill(c)}</h3>
  <p>${p.note}</p>${p.docs.length?`<p class="src">Où le lire : ${p.docs.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join(" · ")}</p>`:""}
  ${have.map(([t,l])=>`<div class="pgth"><h4>${t.name}</h4><ul>${l.map(m=>`<li>${m[1]}${m[4]==="old"?'<span class="tag old">source 2022-2024</span>':""} <span class="src"><a href="${m[3]}" target="_blank" rel="noopener">${m[2]}</a></span></li>`).join("")}</ul></div>`).join("")}
  ${none.length?`<p class="src">Aucune mesure trouvée dans les sources lues sur : ${none.map(([t])=>t.name).join(", ")}. Cela ne veut pas dire qu'il n'a rien proposé.</p>`:""}
- <p><button class="linkbtn" data-progcmp="1">Comparer avec les autres candidats dans l'onglet Thèmes</button></p></div>`;
- document.getElementById("v-programmes").innerHTML=`<div class="block"><h2>Programmes</h2><p class="lede">Où en est le programme de chaque candidat, et ses mesures phares, thème par thème. Chaque mesure renvoie à sa source : programme officiel quand il existe, sinon Poligraph ou la presse.</p>
- <div class="legend"><span><span class="tag ok">${PST.complet[0]}</span> document complet</span><span><span class="tag old">${PST.partiel[0]}</span> mesures publiées par morceaux</span><span><span class="tag thin">${PST.aucun[0]}</span> déclarations seulement</span></div></div>${pick}${detail}
- <p class="note">Les mesures sont résumées à partir des sources citées, au 21 décembre 2026. Les programmes évoluent jusqu'à l'élection : vérifie la source avant de citer un candidat.</p>`;
+ <p class="src">Mesures résumées à partir des sources citées, au 21 décembre 2026 (${esc(party)}). Les programmes évoluent jusqu'à l'élection : vérifie la source avant de citer un candidat.</p>
+ <p><button class="linkbtn" data-progcmp="1">Comparer avec les autres candidats, thème par thème</button></p></div>`;
+}
+/* Sous l'hémicycle : où en est le programme de chacun, un clic ouvre sa fiche. */
+function progStrip(){
+ return `<div class="block"><h3>Où en sont les programmes</h3>
+ <div class="legend"><span><span class="tag ok">${PST.complet[0]}</span> document complet</span><span><span class="tag old">${PST.partiel[0]}</span> mesures publiées par morceaux</span><span><span class="tag thin">${PST.aucun[0]}</span> déclarations seulement</span></div>
+ <div class="pgpick" role="group" aria-label="Programmes des candidats">${CORD.map(id=>{const k=progMeasures(id).reduce((s,[,l])=>s+l.length,0),c=C.find(x=>x[0]===id);return `<button class="pgc" data-copen="${id}"><b>${c[1]}</b><span class="fam">${esc(c[2])}</span>${progPill(id)}<span class="mono pgn">${k} mesure${k>1?"s":""}</span></button>`}).join("")}</div>
+ <p class="src">Clique sur un candidat pour ouvrir sa fiche : sa carte, puis tout son programme, thème par thème, avec les sources.</p></div>`;
 }
 document.addEventListener("click",e=>{
- const b=e.target.closest("[data-prog]");if(b){PR.c=b.dataset.prog;renderProg();return}
- if(e.target.closest("[data-progcmp]")){show("themes");window.scrollTo&&window.scrollTo(0,0)}
+ if(e.target.closest("[data-progcmp]")){closeCard();show("themes");window.scrollTo&&window.scrollTo(0,0)}
 });

@@ -3,34 +3,28 @@
 <header class="top">
   <div>
     <h1>Boussole 2027</h1>
-    <p class="lede">10 candidats déclarés, choisis d'après les sondages, comparés sur 100 questions. Tu te positionnes, tu pondères les thèmes, et la page calcule où tu te situes. Clique sur un candidat pour voir les sources de sa position. Les mots soulignés en pointillé s'expliquent au clic.</p>
+    <p class="lede">10 candidats déclarés, choisis d'après les sondages. <b>Candidats</b> : qui ils sont et ce qu'ils proposent. <b>Comparer</b> : 100 questions où tu te positionnes, et la page calcule de qui tu es proche. <b>Votes</b> : ce que leurs partis votent vraiment. <b>Probité</b> : affaires judiciaires et fact-checks. Les mots soulignés en pointillé s'expliquent au clic.</p>
   </div>
   <div class="stamp" id="stamp">1er tour : 18 avril 2027<br>2nd tour : 2 mai 2027</div>
 </header>
 
 <nav class="tabs" role="tablist">
-  <button role="tab" data-v="cartes" aria-selected="true">Cartes</button>
-  <button role="tab" data-v="programmes" aria-selected="false">Programmes</button>
-  <button role="tab" data-v="themes" aria-selected="false">Thèmes</button>
-  <button role="tab" data-v="affinite" aria-selected="false">Mon affinité</button>
-  <button role="tab" data-v="duel" aria-selected="false">Face à face</button>
-  <button role="tab" data-v="votes" aria-selected="false">Votes</button>
-  <button role="tab" data-v="justice" aria-selected="false">Justice</button>
-  <button role="tab" data-v="factchecks" aria-selected="false">Fact-checks</button>
-  <button role="tab" data-v="controverses" aria-selected="false">Controverses</button>
-  <button role="tab" data-v="methode" aria-selected="false">Méthode</button>
+  <button role="tab" data-g="candidats" aria-selected="true">Candidats</button>
+  <button role="tab" data-g="comparer" aria-selected="false">Comparer</button>
+  <button role="tab" data-g="votes" aria-selected="false">Votes</button>
+  <button role="tab" data-g="probite" aria-selected="false">Probité</button>
 </nav>
+<div class="subnav gsub" id="gsub" role="tablist" hidden></div>
 
 <section class="view" id="v-cartes"><p class="loading">Chargement des données…</p></section>
-<section class="view" id="v-programmes" hidden></section>
 <section class="view" id="v-themes" hidden></section>
-<section class="view" id="v-affinite" hidden></section>
 <section class="view" id="v-duel" hidden></section>
 <section class="view" id="v-votes" hidden><div class="stackv" id="votes-ep"></div></section>
 <section class="view" id="v-justice" hidden></section>
 <section class="view" id="v-factchecks" hidden></section>
 <section class="view" id="v-controverses" hidden></section>
 <section class="view" id="v-methode" hidden></section>
+<p class="footlinks src"><button class="linkbtn" data-goview="methode">Méthode et sources</button> : d'où viennent les données, comment elles sont traitées, et ce que ce site ne sait pas faire.</p>
 </div>
 
 <div id="pop" hidden role="dialog" aria-live="polite"><button class="x" aria-label="Fermer">×</button><h4></h4><p class="def"></p><p class="why"></p></div>

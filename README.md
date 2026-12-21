@@ -8,16 +8,18 @@ Page personnelle, non affiliée à un parti ni à un média. Elle porte `noindex
 
 ## Ce que contient le site
 
-| Onglet | Contenu | Source principale |
-|---|---|---|
-| Thèmes | 100 questions de MonVote2027 rangées en 12 thèmes, avec la position des 10 candidats et les sources de chaque position. Mesures clés curées à la main. | MonVote2027 |
-| Mon affinité | Score de proximité à partir de tes réponses et de l'importance donnée à chaque thème (stocké dans le navigateur). | MonVote2027 |
-| Face à face | Deux candidats comparés question par question, plus le taux de votes identiques de leurs partis à l'Assemblée et au Parlement européen. | MonVote2027, open data AN, HowTheyVote |
-| Votes | Partis uniquement. « Avec qui vote ce parti » (barres de proximité) et « Comparer deux partis, vote par vote », à l'Assemblée nationale ou au Parlement européen. En dessous : les positions MonVote appuyées par un vote, et l'emplacement de la future rubrique « Dit / a voté ». | open data AN, HowTheyVote |
-| Justice | Affaires où chaque candidat est mis en cause : barres par stade (définitive, non définitive, en cours, relaxe), carte par type d'infraction, puis le détail. Les affaires où il est plaignant ou victime sont listées à part. | Poligraph |
-| Fact-checks | Déclarations vérifiées dont le candidat est l'auteur direct, filtrables par candidat, verdict, année et sujet. | Poligraph |
-| Controverses | Polémiques classées par niveau de preuve. | curé à la main |
-| Méthode | Sources, calculs, limites. | — |
+Quatre onglets, certains avec des sous-onglets. Chaque vue garde son adresse (`#cartes`, `#themes`, `#duel`, `#votes`, `#justice`, `#factchecks`, `#controverses`, `#methode`) ; les anciennes adresses `#programmes` et `#affinite` renvoient vers `#cartes` et `#themes`. La structure est dans `NAV` (`page/app.js`).
+
+| Onglet | Sous-onglet | Contenu | Source principale |
+|---|---|---|---|
+| Candidats | — | Hémicycle des 10 candidats et état de leur programme. Un clic ouvre la fiche : la carte (jauges, ce qui changerait, votes du parti), puis tout le programme, thème par thème (`page/programmes.js`). | MonVote2027, programmes officiels, Poligraph, presse |
+| Comparer | Thème par thème | 100 questions de MonVote2027 rangées en 12 thèmes, avec la position des 10 candidats et les sources. En tête, « Mon affinité » : score de proximité recalculé à chaque réponse (stocké dans le navigateur). | MonVote2027 |
+| Comparer | Face à face | Deux candidats comparés question par question, plus les votes de leurs partis à l'Assemblée et au Parlement européen. | MonVote2027, open data AN, HowTheyVote |
+| Votes | — | Partis uniquement : « Proximité entre partis » et « Dit / a voté ». | open data AN, HowTheyVote |
+| Probité | Justice | Affaires où chaque candidat est mis en cause, par stade et par type, puis le détail. | Poligraph |
+| Probité | Fact-checks | Déclarations vérifiées dont le candidat est l'auteur direct, filtrables. | Poligraph |
+| Probité | Controverses | Polémiques classées par niveau de preuve. | curé à la main |
+| (bas de page) | Méthode | Sources, calculs, limites. | — |
 
 ## Pipeline de données
 
