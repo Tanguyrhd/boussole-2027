@@ -688,6 +688,10 @@ body.home .footlinks{margin-top:30px}
 Page personnelle, non affiliée à un parti ni à un média. Données : MonVote2027 et Poligraph,
 dont les contenus restent la propriété de leurs auteurs.
 <a href="https://github.com/Tanguyrhd/boussole-2027/issues">Signaler une erreur</a> · <a href="https://github.com/Tanguyrhd/boussole-2027">Code source</a>
+<p id="visites" hidden></p>
+<script>fetch("https://boussolepresidentielle.goatcounter.com/counter/TOTAL.json").then(r=>r.ok?r.json():null).then(d=>{
+ const n=d&&parseInt(String(d.count).replace(/\D/g,""),10);if(!n)return;
+ const e=document.getElementById("visites");e.textContent=n.toLocaleString("fr-FR")+(n>1?" visites":" visite")+" depuis le 21 décembre 2026.";e.hidden=false}).catch(()=>{})</script>
 </footer>
 <script>
 const GLO={

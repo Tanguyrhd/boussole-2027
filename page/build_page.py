@@ -37,13 +37,21 @@ FOOTER = """<footer class="wrap src" style="padding-block:0 40px">
 Page personnelle, non affiliée à un parti ni à un média. Données : MonVote2027 et Poligraph,
 dont les contenus restent la propriété de leurs auteurs.
 <a href="https://github.com/Tanguyrhd/boussole-2027/issues">Signaler une erreur</a> · <a href="https://github.com/Tanguyrhd/boussole-2027">Code source</a>
-</footer>
+{compteur}</footer>
 """
 
 # Le chemin compté au chargement suit l'adresse : / pour l'accueil, /votes pour #votes, etc.
 # Les changements de vue suivants sont comptés par compterVue() dans app.js.
 ANALYTICS = f"""<script>window.goatcounter={{path:function(){{return "/"+location.hash.slice(1)}}}};</script>
 <script data-goatcounter="https://{GOATCOUNTER}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+""" if GOATCOUNTER else ""
+# Compteur public affiché dans le pied de page. Il faut cocher dans GoatCounter, Settings :
+# « Allow adding visitor counts on your website », sinon l'appel échoue et la ligne reste masquée.
+# /counter/TOTAL.json renvoie {"count": "1 234", ...} : nombre de visiteurs, mis en forme par GoatCounter.
+COMPTEUR = f"""<p id="visites" hidden></p>
+<script>fetch("https://{GOATCOUNTER}.goatcounter.com/counter/TOTAL.json").then(r=>r.ok?r.json():null).then(d=>{{
+ const n=d&&parseInt(String(d.count).replace(/\\D/g,""),10);if(!n)return;
+ const e=document.getElementById("visites");e.textContent=n.toLocaleString("fr-FR")+(n>1?" visites":" visite")+" depuis le 21 décembre 2026.";e.hidden=false}}).catch(()=>{{}})</script>
 """ if GOATCOUNTER else ""
 
 def copy_data(dest):
@@ -57,7 +65,7 @@ copy_data(P)
 # 2. version GitHub Pages
 SITE.mkdir(exist_ok=True)
 static = STATIC_HEAD + inner_head.replace('<meta name="claude:viewport-fit-sides" content="cover">\n', "") \
-         + ANALYTICS + "</head>\n<body>\n" + inner_body.replace("\n<script>", FOOTER + "<script>", 1) + "</body>\n</html>\n"
+         + ANALYTICS + "</head>\n<body>\n" + inner_body.replace("\n<script>", FOOTER.replace("{compteur}", COMPTEUR) + "<script>", 1) + "</body>\n</html>\n"
 (SITE / "index.html").write_text(static, encoding="utf-8")
 (SITE / ".nojekyll").write_text("", encoding="utf-8")  # GitHub Pages sert les fichiers tels quels
 if DOMAIN:
