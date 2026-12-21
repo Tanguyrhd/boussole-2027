@@ -1,4 +1,4 @@
-"""Contrôle du contenu rédigé à la main (mesures, Dit / a voté, controverses, glossaire).
+"""Contrôle du contenu rédigé à la main (mesures, controverses, glossaire).
 
     python3 scripts/check_content.py [--summary FICHIER.md] [--offline]
 
@@ -7,16 +7,14 @@ le peut. Il attrape ce qu'une machine voit sans se tromper :
 
 Contrôles bloquants (code de sortie 1), sans réseau :
   1. Chaque mesure a un candidat en lice, un texte, un libellé de source et un lien https.
-  2. Chaque vote cité dans « Dit / a voté » existe dans les données téléchargées, et la position
-     attendue (page/verifs/votes.json) est bien celle des données.
-  3. Pour chaque mesure qui a une preuve (page/verifs/preuves.json) : tous les nombres du texte
+  2. Pour chaque mesure qui a une preuve (page/verifs/preuves.json) : tous les nombres du texte
      affiché figurent dans l'extrait recopié de la source. C'est ce contrôle qui aurait attrapé
      « 1 600 € » quand la source dit « 1 700 euros ».
 
 Avertissements (non bloquants), avec réseau :
-  4. Chaque extrait de preuve figure encore dans la page ou le PDF source. S'il a disparu,
+  3. Chaque extrait de preuve figure encore dans la page ou le PDF source. S'il a disparu,
      le candidat a peut-être modifié son programme : à relire.
-  5. Chaque lien du contenu répond. 401/403/429 = le site refuse les robots, pas forcément cassé.
+  4. Chaque lien du contenu répond. 401/403/429 = le site refuse les robots, pas forcément cassé.
 
 Bibliothèque standard, plus Node (pour lire les fichiers .js) et pdftotext (pour les PDF, facultatif),
 tous deux présents sur ubuntu-latest.
@@ -36,9 +34,8 @@ const fs=require('fs'),vm=require('vm');
 const rd=f=>fs.readFileSync(process.argv[1]+'/'+f,'utf8');
 const cut=(s,a,b)=>{const i=s.indexOf(a),j=b?s.indexOf(b,i):s.length;if(i<0||j<0)throw new Error('repère introuvable : '+a+' / '+b);return s.slice(i,j)};
 const app=rd('app.js'),prog=rd('programmes.js');
-const code=[rd('glossaire.js'),cut(app,'function T(','const KEY='),cut(app,'const DITVOTE=','const DVLAB='),
- cut(app,'const CONTRO=','function renderContro'),cut(prog,'/* ----------','const PST='),
- 'globalThis.OUT={C,THEMES,DITVOTE,AVERIF,CONTRO,GLO};'].join('\n;\n');
+const code=[rd('glossaire.js'),cut(app,'function T(','const KEY='),cut(app,'const CONTRO=','function renderContro'),cut(prog,'/* ----------','const PST='),
+ 'globalThis.OUT={C,THEMES,CONTRO,GLO};'].join('\n;\n');
 const ctx={};vm.createContext(ctx);vm.runInContext(code,ctx);
 process.stdout.write(JSON.stringify(ctx.OUT));
 """
@@ -104,7 +101,7 @@ def fetch_text(url, timeout=25):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--summary")
-    ap.add_argument("--offline", action="store_true", help="sauter les contrôles réseau (4 et 5)")
+    ap.add_argument("--offline", action="store_true", help="sauter les contrôles réseau (3 et 4)")
     a = ap.parse_args()
     errors, warnings, md = [], [], []
 
@@ -122,42 +119,8 @@ def main():
             errors.append(f"{where} : texte ou libellé de source vide")
         if not (url or "").startswith("https://"):
             errors.append(f"{where} : lien de source manquant ou non https")
-    for d in data["DITVOTE"] + data["AVERIF"]:
-        for part in (d.get("dit"), d.get("vote"), d):
-            for lab, url in (part or {}).get("src", []):
-                if not url.startswith("https://"):
-                    errors.append(f"Dit/a voté {d['cand']} « {d['sujet']} » : lien non https ({lab})")
 
-    # 2. Votes cités
-    ep = {v["id"]: v for v in json.loads((ROOT / "docs/data/europarl.json").read_text(encoding="utf-8"))}
-    an = {(v["leg"], v["n"]): v for v in json.loads((ROOT / "docs/data/an.json").read_text(encoding="utf-8"))["votes"]}
-    cited = set()
-    for d in data["DITVOTE"] + data["AVERIF"]:
-        for part in (d.get("dit"), d.get("vote"), d):
-            for _, url in (part or {}).get("src", []):
-                if m := re.search(r"howtheyvote\.eu/votes/(\d+)", url):
-                    cited.add(("ep", int(m[1])))
-                if m := re.search(r"assemblee-nationale\.fr/dyn/(\d+)/scrutins/(\d+)", url):
-                    cited.add(("an", (int(m[1]), int(m[2]))))
-    for src, key in sorted(cited, key=str):
-        if src == "ep" and key not in ep:
-            errors.append(f"vote européen {key} cité mais absent de europarl.json")
-        if src == "an" and key not in an:
-            warnings.append(f"scrutin AN {key} cité mais absent de an.json (seuls les votes sur l'ensemble d'un texte y sont)")
-    expected = json.loads((PAGE / "verifs/votes.json").read_text(encoding="utf-8"))
-    for e in expected:
-        v = ep.get(e["id"]) if e["src"] == "ep" else an.get((e.get("leg", 16), e["id"]))
-        if not v:
-            errors.append(f"vote attendu introuvable : {e}")
-            continue
-        got = v.get(e["niveau"], {}).get(e["qui"])
-        got = got[0] if isinstance(got, list) else got
-        if got != e["pos"]:
-            errors.append(f"{e['src']} {e['id']} : {e['qui']} ({e['niveau']}) vote {got} dans les données, "
-                          f"le site dit {e['pos']} ({e['note']})")
-    md.append(f"Votes : {len(cited)} votes cités, {len(expected)} positions contrôlées.")
-
-    # 3. Nombres des mesures contre les extraits de preuve
+    # 2. Nombres des mesures contre les extraits de preuve
     preuves = json.loads((PAGE / "verifs/preuves.json").read_text(encoding="utf-8"))
     used, online = set(), []
     for th, m in measures:
@@ -178,7 +141,7 @@ def main():
     md.append(f"Preuves : {len(used)} mesures sur {len(measures)} ont un extrait de source contrôlé "
               f"({len(measures) - len(used)} reposent sur la relecture seule).")
 
-    # 4 et 5. Réseau
+    # 3 et 4. Réseau
     if not a.offline:
         urls = sorted(set(re.findall(r'https://[^\s"\'`<>]+', "".join(
             (PAGE / f).read_text(encoding="utf-8") for f in ("app.js", "programmes.js", "glossaire.js")))))

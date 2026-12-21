@@ -90,7 +90,7 @@ table.mx td.mx-self{background:var(--mid);color:var(--muted)}
 .toc{display:flex;flex-wrap:wrap;gap:6px 16px;font-family:var(--f-display);font-stretch:90%;font-weight:600}
 .chip[disabled]{opacity:.4;cursor:default}
 #dit-vote{border-color:var(--accent)}
-#votes-an,#votes-ep,#dit-vote{scroll-margin-top:70px}
+#votes-an,#votes-ep{scroll-margin-top:70px}
 .jbars{display:grid;gap:6px;margin:10px 0}
 .jbar{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,92px) minmax(0,1fr) 28px;gap:10px;align-items:center;cursor:pointer;padding:3px 4px;border-radius:4px;width:100%}
 .jbar:hover{background:var(--mid)}.jbar:focus-visible{outline:2px solid var(--accent)}
@@ -159,20 +159,6 @@ table.mx td.mx-self{background:var(--mid);color:var(--muted)}
 @media (min-width:720px){.pdcard>summary{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n c"}}
 .pvrow{display:grid;gap:4px;padding:8px 0;border-bottom:1px solid var(--line)}.pvt{font-size:.9rem}
 .card h4{margin:14px 0 4px}
-.dvcards{display:grid;gap:14px}
-.dvcard{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
-.dv-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.dvcard h3{font-size:1.1rem;margin:8px 0 10px}
-.dv-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-@media (min-width:720px){.dv-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-.dv-side{border-left:3px solid var(--accent);padding:4px 0 4px 12px}
-.dv-side+.dv-side{border-left-color:#d9631e}
-.dv-lab{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
-.dv-date{font-size:.75rem;color:var(--muted)}.dv-qui{font-weight:600;font-size:.92rem;margin-top:2px}
-.dv-side p{margin:.4em 0}
-.dv-nuance{font-size:.92rem;background:var(--mid);border-radius:6px;padding:8px 10px;margin:10px 0 4px}
-.avcard{background:color-mix(in srgb,var(--mid) 40%,var(--surface));border-style:dashed}
-.avcard .dv-side{border-left-color:var(--line)}.avcard .dv-side+.dv-side{border-left-color:var(--warn)}
 #a-verifier{scroll-margin-top:60px;margin-top:22px}
 .cgauges{display:grid;gap:6px;padding:10px 14px 4px}
 .cg{display:grid;grid-template-columns:82px minmax(0,1fr);align-items:start;gap:8px}
