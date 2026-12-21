@@ -7,7 +7,7 @@ const LAB=["−−","−","0","+","++"], POSCLS={"-2":"m2","-1":"m1","0":"p0","1
 const PG="https://poligraph.fr/elections/presidentielle-2027/themes/";
 const PGL=PG+"logement-urbanisme", PGA=PG+"agriculture-alimentation";
 const FH="https://lafrancehumaniste.fr/programme/reussir-a-nouveau/", NE="https://nouvelle-energie-media-prod.s3.fr-par.scw.cloud/media/legacy/2026/";
-const PL="https://place-publique.eu/document/3Ari5O0s5O1L4iK1uyUhI0/pp-acte-un.pdf", AEC="https://web.archive.org/web/20260829200732/https://melenchon2027.fr/programme2025/livre/", RN22="https://rassemblementnational.fr/22-mesures", ECO="https://lesecologistes.fr/document/3N4JsAEmq6vsx42IITGNZa/vdef-programme-1.pdf";
+const PL="https://place-publique.eu/document/3Ari5O0s5O1L4iK1uyUhI0/pp-acte-un.pdf", AEC="https://web.archive.org/web/20260829200732/https://melenchon2027.fr/programme2025/livre/", RN22="https://rassemblementnational.fr/22-mesures";
 
 /* Thèmes : 9 choisis + 3 « autres ». look = grille d'analyse propre au thème ; ms = mesures sourcées (curées à la main). */
 const THEMES=[
@@ -409,7 +409,7 @@ function renderMethode(){
  document.getElementById("v-methode").innerHTML=`<div class="block"><h2>Méthode</h2>
  <p class="lede">D'où viennent les données, comment elles sont traitées, et ce que cette page ne sait pas faire.</p></div>
  <div class="card"><h3>Les sources</h3>
- <p><b>Candidats retenus</b> : au départ, les 10 premiers du sondage Ifop du 17-19 octobre 2026. Mise à jour du 21 décembre 2026 : François Ruffin (21 novembre) et Marine Tondelier (13 décembre, ralliée à Jean-Luc Mélenchon) ont retiré leur candidature. Ils sont remplacés par David Lisnard et Dominique de Villepin, candidats déclarés (Ipsos, 26 novembre-3 décembre 2026 : Lisnard 13,5 à 17 % selon les hypothèses, Villepin 2,5 à 4 %). Bardella apparaît dans Justice et Fact-checks comme Premier ministre pressenti.</p>
+ <p><b>Candidats retenus</b> : au départ, les 10 premiers du sondage Ifop du 17-19 octobre 2026. Mise à jour du 21 décembre 2026 : seuls les candidats encore en lice sont gardés, et David Lisnard et Dominique de Villepin, candidats déclarés, complètent la liste (Ipsos, 26 novembre-3 décembre 2026 : Lisnard 13,5 à 17 % selon les hypothèses, Villepin 2,5 à 4 %). Bardella apparaît dans Justice et Fact-checks comme Premier ministre pressenti.</p>
  <p><b>Positions</b> : <a href="https://monvote2027.fr/donnees" target="_blank" rel="noopener">MonVote2027</a>, 100 questions sur 5 niveaux, chacune avec ses sources (programmes, déclarations, articles, votes).</p>
  <p><b>Affaires judiciaires et fact-checks</b> : exports de l'API publique de <a href="https://poligraph.fr" target="_blank" rel="noopener">Poligraph</a>.</p>
  <p><b>Votes au Parlement européen</b> : <a href="https://howtheyvote.eu" target="_blank" rel="noopener">HowTheyVote.eu</a>, sous <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License (ODbL)</a>. Seuls les votes finaux sur un texte sont retenus (pas les amendements). La position d'une délégation est celle de la majorité de ses eurodéputés présents ; elle est signalée « divisés » quand moins de 75 % ont voté pareil. Les propositions de rejet et votes de procédure sont écartés (leur sens est inversé). Les données dérivées publiées ici restent sous ODbL.</p>
