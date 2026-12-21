@@ -188,7 +188,7 @@ function openCard(c){CM.open=c;CM.flip[c]=false;
  let m=document.getElementById("cmodal");if(!m){m=document.createElement("div");m.id="cmodal";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");document.body.appendChild(m)}
  const i=CORD.indexOf(c),prev=CORD[(i+9)%10],next=CORD[(i+1)%10];
  m.innerHTML=`<div class="cm-back" data-cclose="1"></div><div class="cm-box"><button class="cm-x" data-cclose="1" aria-label="Fermer">×</button>${cardHTML(c)}
-  <div class="cm-nav"><button class="cm-arrow" data-copen="${prev}" aria-label="Carte précédente">‹ ${NAME[prev]}</button><button class="cm-arrow" data-copen="${next}" aria-label="Carte suivante">${NAME[next]} ›</button></div></div>`;
+  <div class="cm-nav"><button class="cm-arrow" data-copen="${prev}" aria-label="Carte précédente">‹ ${NAME[prev]}</button><button class="cm-arrow" data-copen="${next}" aria-label="Carte suivante">${NAME[next]} ›</button></div>${progHTML(c)}</div>`;
  m.hidden=false;document.body.classList.add("cm-on");const b=m.querySelector(".cflip");if(b)b.focus()}
 function closeCard(){const m=document.getElementById("cmodal");if(m)m.hidden=true;document.body.classList.remove("cm-on");
  const s=CM.open&&document.querySelector(`.seat[data-copen="${CM.open}"]`);CM.open=null;if(s)s.focus()}
@@ -206,9 +206,10 @@ const HEMI_SVG=`<svg class="hemi-svg" viewBox="0 0 200 108" preserveAspectRatio=
 </svg>`;
 function renderCartes(){
  document.getElementById("v-cartes").innerHTML=`<div class="block"><h2>Les candidats, à leur place</h2>
- <p class="lede">Chaque candidat est assis comme dans l'hémicycle, de la gauche vers la droite. Touche une place pour ouvrir sa carte : ce qu'il ou elle changerait, et où il ou elle se situe sur six grandes questions.</p>
+ <p class="lede">Chaque candidat est assis comme dans l'hémicycle, de la gauche vers la droite. Touche une place pour ouvrir sa fiche : ce qu'il ou elle changerait, où il ou elle se situe sur six grandes questions, puis son programme détaillé.</p>
  <div class="filters"><div class="fctl"><span class="mono">Afficher</span><div class="seg" role="group">${[["cand","Candidats"],["parti","Partis"]].map(([v,t])=>`<button data-cmode="${v}" aria-pressed="${CM.mode===v}">${t}</button>`).join("")}</div></div></div></div>
  <div class="hemi" role="group" aria-label="Hémicycle des candidats">`+HEMI_SVG+`${CORD.map(seatHTML).join("")}<div class="hemi-lab"><span>Gauche</span><span>Droite</span></div></div>
+ ${progStrip()}
  <details class="block"><summary class="src">Comment les cartes sont calculées</summary>
  <p class="src"><b>Placement</b> : ordre gauche-droite habituel de la science politique, avec la famille politique indiquée sur chaque carte. Pour Lisnard et Villepin, candidats sans place établie, l'ordre suit leurs positions moyennes sur les six axes des cartes : Villepin entre Glucksmann et Attal, Lisnard entre Philippe et Retailleau. Ce n'est pas un classement des candidats.</p>
  <p class="src"><b>Ce qui changerait</b> : parmi les 100 questions MonVote2027, celles où le candidat est « tout à fait pour » un changement par rapport à la situation actuelle (telle que décrite par MonVote), ou « tout à fait contre » ce qui existe déjà. On affiche les 5 où il se distingue le plus des autres candidats, avec au plus 2 par thème, puis rangées dans le même ordre de thèmes sur toutes les cartes. S'il en a moins de 3, on complète avec ses positions « plutôt pour » (marquées). Les libellés reprennent les phrases MonVote en version courte.</p>
