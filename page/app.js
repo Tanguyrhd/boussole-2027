@@ -95,45 +95,49 @@ function qHTML(q){
  const missing=C.filter(c=>q.pos[c[0]]==null).map(c=>c[1]);
  const os=openSrc&&openSrc.startsWith(q.qid+"|")?srcHTML(q,openSrc.split("|")[1]):"";
  return `<div class="q"><h4><span class="mono">Q${q.n}</span> ${esc(q.text)}</h4>${q.context?`<p class="ctx">${esc(q.context)}</p>`:""}<div class="scale">${cols}</div>${missing.length?`<p class="src">Sans position : ${missing.join(", ")}</p>`:""}${os}
- <div class="mine"><span class="lbl">Ma position</span><div class="vote">${[-2,-1,0,1,2].map(v=>`<button data-q="${q.qid}" data-v="${v}" aria-pressed="${mine===v}">${LAB[v+2]}</button>`).join("")}</div></div></div>`;
+ <div class="mine"><span class="lbl">Ton avis</span><div class="vote">${[-2,-1,0,1,2].map(v=>`<button data-q="${q.qid}" data-v="${v}" aria-pressed="${mine===v}">${LAB[v+2]}</button>`).join("")}</div></div></div>`;
 }
 function renderThemes(){
  const th=THEMES.find(t=>t.id===curTheme), w=S.w[th.id]??2, qs=Q.filter(q=>q.theme===th.id);
  const chip=t=>`<button class="chip" data-th="${t.id}" aria-pressed="${t.id===curTheme}">${t.name}</button>`;
- let h=`<div id="aff-box"></div><div class="themepick"><div class="chips" role="group" aria-label="Thèmes principaux">${THEMES.filter(t=>!t.extra).map(chip).join("")}</div><div class="chipgrp"><span class="grplab">Autres thèmes</span><div class="chips" role="group" aria-label="Autres thèmes">${THEMES.filter(t=>t.extra).map(chip).join("")}</div></div></div>
+ let h=`<div class="me-steps"><div><span class="me-n">1</span><span>Choisis un thème</span></div><div><span class="me-n">2</span><span>Pour chaque question, clique sur <b>ton avis</b>, de « tout à fait contre » à « tout à fait pour »</span></div><div><span class="me-n">3</span><span>Ton classement des candidats se met à jour <span class="me-where">à droite</span></span></div></div><div class="me-grid"><div class="me-main"><div class="themepick"><div class="chips" role="group" aria-label="Thèmes principaux">${THEMES.filter(t=>!t.extra).map(chip).join("")}</div><div class="chipgrp"><span class="grplab">Autres thèmes</span><div class="chips" role="group" aria-label="Autres thèmes">${THEMES.filter(t=>t.extra).map(chip).join("")}</div></div></div>
  <div class="block"><h2>${th.name}</h2>
- <div class="weight"><label for="w-${th.id}" class="mono">Importance pour moi</label><input id="w-${th.id}" type="range" min="0" max="3" step="1" value="${w}" data-w="${th.id}"><span class="mono" id="wl">${["Aucune","Faible","Moyenne","Forte"][w]}</span></div></div>
+ <div class="weight"><label for="w-${th.id}" class="mono">Poids de ce thème dans mon classement</label><input id="w-${th.id}" type="range" min="0" max="3" step="1" value="${w}" data-w="${th.id}"><span class="mono" id="wl">${["Aucune","Faible","Moyenne","Forte"][w]}</span></div></div>
  <div class="block"><h3>Ce qu'il faut regarder sur ce thème</h3><div class="lookfor">${th.look.map(l=>`<div><b>${l[0]}</b><span>${l[1]}</span></div>`).join("")}</div></div>
  <div class="block"><h3>${qs.length} question${qs.length>1?"s":""} qui séparent les candidats</h3>
- <div class="legend"><span>Positions MonVote2027, de −− (tout à fait contre) à ++ (tout à fait pour). Clique sur un nom pour voir ses sources. Marque <span class="vmark">vote</span> : la position s'appuie sur un vote au Parlement (clique pour voir lequel).</span></div>
+ <div class="legend"><span>Les candidats sont placés selon leur position (source : MonVote2027), de −− (tout à fait contre) à ++ (tout à fait pour). Clique sur un nom pour voir ses sources. Marque <span class="vmark">vote</span> : la position s'appuie sur un vote au Parlement (clique pour voir lequel).</span></div>
  ${qs.map(qHTML).join("")}</div>`;
  if(th.gap)h+=`<p class="note">${th.gap}</p>`;
  if(th.ms.length)h+=`<div class="block"><h3>Mesures phares sourcées</h3><div class="measures">${th.ms.map(m=>`<div class="m"><div class="who">${NAME[m[0]]}</div><div class="what">${m[1]}${m[4]==="old"?'<span class="tag old">source 2022-2024</span>':""}<div class="src"><a href="${m[3]}" target="_blank" rel="noopener">${m[2]}</a></div></div></div>`).join("")}</div>
  <p class="src">Absent de la liste = aucune mesure trouvée dans les sources lues, pas forcément absence de proposition.</p></div>`;
+ h+=`</div><aside class="me-aside" id="aff-box"></aside></div>`;
  document.getElementById("v-themes").innerHTML=h;
  renderAff();
 }
 
 /* Mon affinité : bloc en tête de « Comparer > Thème par thème », recalculé à chaque réponse. */
-let affOpen=false;
+let affOpen=false, affMob=false;
 function renderAff(){
  const box=document.getElementById("aff-box");if(!box)return;
  const res=C.map(c=>{let num=0,den=0;Q.forEach(q=>{const u=S.a[q.qid],w=S.w[q.theme]??2,p=q.pos[c[0]];if(u===undefined||w===0||p==null)return;num+=w*(4-Math.abs(u-p));den+=w*4});return [c,den?num/den:null]});
  const n=Object.keys(S.a).filter(k=>Q.some(q=>q.qid===k)).length;
  res.sort((a,b)=>(b[1]??-1)-(a[1]??-1));
  const pct=s=>s===null?"—":Math.round(s*100)+" %";
- let h=`<div class="card affbox"><h3>Mon affinité</h3>`;
- if(!n)h+=`<p>Clique sur ta position (de −− à ++) sous les questions de chaque thème : ton classement des candidats s'affiche ici au fur et à mesure.</p>`;
- else h+=`<p>Tu as répondu à ${n} question${n>1?"s":""} sur ${Q.length}. Les plus proches de toi : ${res.slice(0,3).map(([c,s])=>`<b>${c[1]}</b> (${pct(s)})`).join(", ")}.</p>`;
- h+=`<details id="aff-det"${affOpen?" open":""}><summary class="src">${n?"Voir le classement complet, ":""}sauvegarder ou importer mes réponses</summary>`;
- if(n)h+=`<div class="bars">${res.map(([c,s])=>`<div class="bar"><span class="mono">${c[1]}</span><div class="track"><div class="fill" style="width:${s===null?0:Math.round(s*100)}%"></div></div><span class="v">${pct(s)}</span></div>`).join("")}</div>
- <p class="src">Pour chaque question, plus ta position est proche de celle du candidat, plus il marque de points ; chaque thème compte selon l'importance que tu lui as donnée (curseur « Importance pour moi »).</p>
- <p class="note">Ce score ne dit pas pour qui voter. Les questions sont formulées par MonVote2027, et le score ignore le réalisme, le financement, les votes passés et la probité. Sers-t'en pour repérer des surprises, puis va lire le détail.</p>`;
- h+=`<h4>Sauvegarder mes réponses</h4><p class="src">Tes réponses restent dans ce navigateur seulement. Pour les retrouver sur un autre appareil, copie ce texte et colle-le là-bas.</p>
+ /* barre résumée, visible seulement sur mobile (le panneau y est replié en bas de l'écran) */
+ const mob=`<button class="aff-mob" id="aff-mob" aria-expanded="${affMob}"><span><b>Mon classement</b> · ${n} réponse${n>1?"s":""}</span><span>${n?`${res[0][0][1]} ${pct(res[0][1])}`:"réponds à une question"} ${affMob?"▾":"▴"}</span></button>`;
+ let h=`<div class="aff-panel${affMob?" open":""}"><h3>Mon classement</h3><p class="src">${n} question${n>1?"s":""} répondue${n>1?"s":""} sur ${Q.length}</p>`;
+ if(!n)h+=`<p class="aff-empty">Clique sur ton avis sous une question : les candidats se classeront ici, du plus proche au plus éloigné de toi.</p>`;
+ else h+=`<div class="aff-bars">${res.map(([c,s],i)=>`<div class="abar"><span class="an">${c[1]}</span><span class="v">${pct(s)}</span><span class="track"><span class="fill" style="width:${s===null?0:Math.round(s*100)}%"></span></span></div>`).join("")}</div>
+ ${n<10?`<p class="src">Avec ${n} réponse${n>1?"s":""}, ce classement change encore beaucoup : réponds à une dizaine de questions au moins.</p>`:""}`;
+ h+=`<details id="aff-det"${affOpen?" open":""}><summary class="src">Comment c'est calculé · sauvegarder</summary>
+ <p class="src">Pour chaque question, plus ton avis est proche de celui du candidat, plus il marque de points. Chaque thème compte selon le poids que tu lui donnes.</p>
+ <p class="src"><b>Ce score ne dit pas pour qui voter</b> : il ignore le réalisme, le financement, les votes passés et la probité.</p>
+ <p class="src">Tes réponses restent dans ce navigateur. Pour les retrouver ailleurs, copie ce texte et colle-le sur l'autre appareil.</p>
  <textarea id="exp" aria-label="Export">${esc(JSON.stringify(S))}</textarea>
- <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="cp">Copier</button><button class="btn ghost" id="imp">Importer ce texte</button><button class="btn ghost" id="rst">Tout effacer</button></div><p class="src" id="msg"></p></details></div>`;
- box.innerHTML=h;
+ <div class="aff-btns"><button class="btn" id="cp">Copier</button><button class="btn ghost" id="imp">Importer</button><button class="btn ghost" id="rst">Tout effacer</button></div><p class="src" id="msg"></p></details></div>`;
+ box.innerHTML=mob+h;
 }
+document.addEventListener("click",e=>{if(e.target.closest("#aff-mob")){affMob=!affMob;renderAff()}});
 
 const THNAME=Object.fromEntries(THEMES.map(t=>[t.id,t.name]));
 const posKey=p=>p==null?"na":p>0?"pour":p<0?"contre":"neutre";
@@ -458,7 +462,7 @@ function renderMethode(){
    (#programmes, #affinite) renvoient vers la vue qui les a remplacées. */
 const NAV=[
  {g:"candidats",v:[["cartes","Candidats"]]},
- {g:"comparer",v:[["themes","Thème par thème"],["duel","Face à face"]]},
+ {g:"comparer",v:[["themes","Me situer","Je réponds aux questions et je vois de quels candidats je suis proche"],["duel","Face à face","Je choisis deux candidats et je vois où ils s'opposent"]]},
  {g:"votes",v:[["votes","Votes"]]},
  {g:"probite",v:[["justice","Justice"],["factchecks","Fact-checks"],["controverses","Controverses"]]}];
 const VALIAS={programmes:"cartes",affinite:"themes"};
@@ -469,7 +473,7 @@ function show(v){
  const grp=NAV.find(n=>n.v.some(x=>x[0]===v));if(grp)lastSub[grp.g]=v;
  document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",!!grp&&b.dataset.g===grp.g));
  const sub=document.getElementById("gsub");
- if(grp&&grp.v.length>1){sub.hidden=false;sub.innerHTML=grp.v.map(([id,t])=>`<button role="tab" data-v="${id}" aria-selected="${id===v}">${t}</button>`).join("")}
+ if(grp&&grp.v.length>1){sub.hidden=false;sub.classList.toggle("described",grp.v.some(x=>x[2]));sub.innerHTML=grp.v.map(([id,t,d])=>`<button role="tab" data-v="${id}" aria-selected="${id===v}"><b>${t}</b>${d?`<span>${d}</span>`:""}</button>`).join("")}
  else{sub.hidden=true;sub.innerHTML=""}
  document.querySelectorAll("section.view").forEach(s=>s.hidden=s.id!=="v-"+v);
  if(history.replaceState)history.replaceState(null,"","#"+v);
