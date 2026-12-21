@@ -526,7 +526,7 @@ select,input[type="search"]{border-color:#c9ced5;border-radius:6px;min-height:40
 /* ---- Accueil : le parcours ---- */
 #v-accueil{position:relative;display:block;background:#f3f3ef;color:var(--ink);overflow:hidden}
 #route{position:absolute;inset:0;pointer-events:none;z-index:1}
-#trav{position:absolute;left:0;top:0;z-index:4;width:64px;height:64px;margin:-32px 0 0 -32px;pointer-events:none;will-change:transform}
+#trav{position:absolute;left:0;top:0;z-index:1;width:64px;height:64px;margin:-32px 0 0 -32px;pointer-events:none;will-change:transform}
 #v-accueil .pst{position:relative;min-height:calc(100vh - 64px);padding:90px max(24px,7vw);display:flex;align-items:center;font-size:1.06rem}
 #v-accueil .pst.dk{background:#23272d;color:#f3f3ef}
 #v-accueil .pst.dk .muted{color:#b3b8bf}
@@ -618,7 +618,31 @@ body.home .footlinks{margin-top:30px}
 .pprox>summary h3{display:inline}
 .pprox>summary::after{content:" ▾";color:var(--muted)}
 .pprox[open]>summary::after{content:" ▴"}
-#p-qui .pswitch{margin-top:12px}
+#pv-pick .pswitch{margin-top:12px}
+/* Accueil : présentation d'un candidat (étape 1) */
+#bmodal{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+#bmodal[hidden]{display:none}
+.bm-box{width:min(560px,100%);overflow-x:hidden}
+.bio{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:20px 20px 14px}
+.bio-h{display:flex;gap:12px;align-items:center;margin-bottom:12px;padding-right:36px}
+.bio-dot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--pc)}
+.bio-h h2{font-size:1.35rem;margin:0}
+.bio-h p{margin:0;color:var(--muted)}
+.bio dl{margin:0;display:grid;gap:10px}
+.bio-r{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;border-top:1px solid var(--line);padding-top:10px}
+.bio dt{font-weight:600;font-size:.88rem;color:var(--muted)}
+.bio dd{margin:0}
+.bio dd ul{margin:0;padding-left:1.1em}
+.bio-s{margin:12px 0 0}
+@media (max-width:560px){.bio-r{grid-template-columns:1fr;gap:2px}}
+/* Accueil : aperçus des étapes 3 et 4 */
+.pvprev{display:grid;gap:8px;margin:12px 0 16px}
+.pvp{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;border-top:1px solid currentColor;border-color:color-mix(in srgb,currentColor 18%,transparent);padding-top:8px;font-size:.95rem}
+.pvp .mono{opacity:.7;font-size:.8rem;padding-top:2px}
+@media (max-width:560px){.pvp{grid-template-columns:minmax(0,1fr) auto}.pvp .mono{grid-column:1/-1}}
+.pjprev{display:flex;flex-wrap:wrap;gap:24px;margin:12px 0}
+.pjn{display:flex;flex-direction:column;max-width:220px}
+.pjn b{font-size:2.2rem;line-height:1}
 </style>
 </head>
 <body>
@@ -911,7 +935,7 @@ function renderEP(){
   prox=`<details class="block pprox"${PV.cmp?" open":""}><summary><h3>En plus : avec qui vote ${pName(c,ch)} ?</h3></summary>
   <p class="src">Part des votes où les deux partis ont eu la même position, amendements compris. Deux oppositions votent souvent « contre » ensemble pour des raisons opposées : un fort accord ne veut pas dire mêmes idées. Touche une barre pour voir les votes où ils se séparent.</p>${bars}
   ${PV.cmp&&PV.cmp!==c&&P.includes(PV.cmp)?cmpHTML(c,PV.cmp,ch):""}</details>`}
- box.innerHTML=head+`<div class="block" id="p-qui">${pick}<div class="pswitch">${where}</div></div>
+ box.innerHTML=head+`<div class="block" id="pv-pick">${pick}<div class="pswitch">${where}</div></div>
  <div class="block"><h3>${NAME[c]}${has?` · ${pName(c,ch)}`:""}</h3>${nogrp}${intro}<div class="pths">${candThemes(c,ch)}</div></div>${prox}`;
 }
 /* Dans Votes : les votes où deux partis se séparent, affichés sous les barres (on reste sur la page). */
@@ -1603,20 +1627,153 @@ function progHTML(c){
 document.addEventListener("click",e=>{
  if(e.target.closest("[data-progcmp]")){show("themes");window.scrollTo&&window.scrollTo(0,0)}
 });
+/* ---------- Accueil, étape 1 : qui est chaque candidat (21/12/2026) ----------
+   Même format pour les dix : naissance, formation, métier avant la politique, parcours,
+   parti, candidature 2027, présidentielles passées. Seulement des faits publics et datés, chacun sourcé :
+   - naissance, profession déclarée, mandats : open data de l'Assemblée nationale (AMO30) quand la personne
+     a été député, sinon Poligraph (mandats) et Wikipédia ;
+   - formation et métier : Wikipédia (article de la personne) ;
+   - candidature 2027 : article de presse daté (LCP, Public Sénat, Euronews, La Libre) ;
+   - présidentielles passées : résultats officiels du 1er tour (et du 2nd quand il y en a eu un).
+   Seule l'année de naissance est donnée : les sources ne s'accordent pas toujours sur le jour. */
+const WK=s=>"https://fr.wikipedia.org/wiki/"+s, PGB=s=>"https://poligraph.fr/politiques/"+s, ANF=id=>"https://www.assemblee-nationale.fr/dyn/deputes/"+id;
+const FULLN={melenchon:"Jean-Luc Mélenchon",roussel:"Fabien Roussel",glucksmann:"Raphaël Glucksmann",devillepin:"Dominique de Villepin",attal:"Gabriel Attal",philippe:"Édouard Philippe",lisnard:"David Lisnard",retailleau:"Bruno Retailleau",le_pen:"Marine Le Pen",zemmour:"Éric Zemmour"};
+const BIO={
+ melenchon:{ne:"Né en 1951 à Tanger (Maroc)",
+  form:"Licences de lettres modernes et de philosophie (Besançon, 1972), CAPES de lettres.",
+  metier:"Correcteur d'imprimerie, puis professeur de français dans un lycée technique du Jura (à partir de 1976).",
+  parc:["Sénateur de l'Essonne (1986-2000, puis 2004-2010)","Ministre délégué à l'Enseignement professionnel (2000-2002)","Député européen (2009-2017)","Député (2017-2022)"],
+  parti:"Quitte le Parti socialiste en 2008, fonde le Parti de gauche puis La France insoumise (2016).",
+  cand:"Annoncée le 3 mai 2026, au 20 h de TF1.",
+  past:"2012 : 11,10 % · 2017 : 19,58 % · 2022 : 21,95 % (1er tour).",
+  src:[["Assemblée nationale (fiche)",ANF("PA2150")],["Poligraph",PGB("jean-luc-melenchon")],["Wikipédia",WK("Jean-Luc_Mélenchon")],["LCP, 3 mai 2026","https://lcp.fr/actualites/presidentielle-jean-luc-melenchon-officialise-sa-candidature-pour-2027-435851"]]},
+ roussel:{ne:"Né en 1969 à Béthune (Pas-de-Calais)",
+  form:"Journaliste reporter d'images (CFPJ).",
+  metier:"Reporter (L'Humanité, France Télévisions), puis conseiller en cabinet ministériel (1997) et collaborateur de députés communistes.",
+  parc:["Député du Nord (2017-2024)","Secrétaire national du Parti communiste depuis 2018","Maire de Saint-Amand-les-Eaux depuis 2025, réélu en 2026"],
+  parti:"Parti communiste français, qu'il dirige depuis 2018.",
+  cand:"Désigné par les adhérents du PCF le 6 septembre 2026 (72 %).",
+  past:"2022 : 2,28 % (1er tour).",
+  src:[["Assemblée nationale (fiche)",ANF("PA720692")],["Poligraph",PGB("fabien-roussel")],["Wikipédia",WK("Fabien_Roussel")],["LCP, 6 septembre 2026","https://lcp.fr/actualites/fabien-roussel-officiellement-candidat-du-pcf-a-l-election-presidentielle-de-2027-441389"]]},
+ glucksmann:{ne:"Né en 1979 à Boulogne-Billancourt (Hauts-de-Seine)",
+  form:"Sciences Po Paris (1999-2003).",
+  metier:"Documentariste et essayiste, conseiller du président géorgien Mikheïl Saakachvili (2009-2012), directeur de la rédaction du Nouveau Magazine littéraire (2017-2018).",
+  parc:["Cofondateur de Place publique (2018)","Député européen depuis 2019","Tête de liste PS-Place publique aux européennes de 2024 (13,8 %)"],
+  parti:"Place publique, soutenu par le Parti socialiste.",
+  cand:"Désigné le 11 octobre 2026 par la primaire de la gauche sociale-démocrate, dès le 1er tour (66,17 %).",
+  past:"Première candidature.",
+  src:[["Poligraph",PGB("raphael-glucksmann")],["Wikipédia",WK("Raphaël_Glucksmann")],["LCP, 11 octobre 2026","https://lcp.fr/actualites/primaire-socialiste-raphael-glucksmann-qui-l-emporte-des-le-1er-tour-designe-candidat-de"]]},
+ devillepin:{ne:"Né en 1953 à Rabat (Maroc)",
+  form:"Sciences Po Paris, ENA (promotion Voltaire, 1980).",
+  metier:"Diplomate (1980-1995 : Washington, New Delhi, Paris), puis avocat après son passage au gouvernement (jusqu'en 2015).",
+  parc:["Secrétaire général de l'Élysée (1995-2002)","Ministre des Affaires étrangères (2002-2004), discours à l'ONU contre la guerre en Irak (2003)","Ministre de l'Intérieur (2004-2005)","Premier ministre (2005-2007)"],
+  parti:"Fonde La France humaniste en 2025.",
+  cand:"Officialisée le 20 novembre 2026.",
+  past:"Première candidature.",
+  src:[["Poligraph",PGB("dominique-de-villepin")],["Wikipédia",WK("Dominique_de_Villepin")],["LCP, 20 novembre 2026","https://lcp.fr/actualites/presidentielle-2027-dominique-de-villepin-officiellement-candidat-a-l-elysee-445372"]]},
+ attal:{ne:"Né en 1989 à Clamart (Hauts-de-Seine)",
+  form:"Sciences Po Paris (master d'affaires publiques, 2013).",
+  metier:"Conseiller au cabinet de la ministre de la Santé Marisol Touraine (2012-2017).",
+  parc:["Député des Hauts-de-Seine (élu en 2017, réélu en 2024)","Porte-parole du gouvernement (2020-2022), ministre des Comptes publics (2022-2023), de l'Éducation nationale (2023-2024)","Premier ministre (janvier-juillet 2024), le plus jeune de la Ve République","Président du groupe Ensemble pour la République à l'Assemblée (2024)"],
+  parti:"Secrétaire général de Renaissance.",
+  cand:"Officialisée le 22 mai 2026 à Mur-de-Barrez (Aveyron).",
+  past:"Première candidature.",
+  src:[["Assemblée nationale (fiche)",ANF("PA722190")],["Poligraph",PGB("gabriel-attal")],["Wikipédia",WK("Gabriel_Attal")],["LCP, 22 mai 2026","https://lcp.fr/actualites/presidentielle-2027-gabriel-attal-officialise-sa-candidature-436721"]]},
+ philippe:{ne:"Né en 1970 à Rouen (Seine-Maritime)",
+  form:"Sciences Po Paris, ENA (promotion Marc-Bloch, 1997).",
+  metier:"Membre du Conseil d'État (1997), avocat, directeur des affaires publiques d'Areva (2007-2010).",
+  parc:["Maire du Havre (2010-2017, puis depuis 2020, réélu en 2026)","Député de Seine-Maritime (2012-2017)","Premier ministre (2017-2020)"],
+  parti:"Fonde Horizons en 2021 et le préside.",
+  cand:"Annoncée le 3 septembre 2024, dans un entretien au Point.",
+  past:"Première candidature.",
+  src:[["Assemblée nationale (fiche)",ANF("PA345619")],["Poligraph",PGB("edouard-philippe")],["Wikipédia",WK("Édouard_Philippe")],["La Libre, 3 septembre 2024","https://www.lalibre.be/international/europe/elections-france/2024/09/03/france-edouard-philippe-sera-candidat-a-la-prochaine-election-presidentielle-M3REBQQWAVDUJBOSZ24LO2R5EI/"]]},
+ lisnard:{ne:"Né en 1969 à Limoges (Haute-Vienne)",
+  form:"Sciences Po Bordeaux (1992).",
+  metier:"Commerçant (magasins de vêtements pour enfants), collaborateur parlementaire (1996-1999), puis conseil aux collectivités.",
+  parc:["Maire de Cannes depuis 2014, réélu en 2026","Élu président de l'Association des maires de France en 2021"],
+  parti:"Préside Nouvelle Énergie. Quitte Les Républicains en annonçant sa candidature.",
+  cand:"Annoncée le 31 mars 2026, au 20 h de France 2.",
+  past:"Première candidature.",
+  src:[["Poligraph",PGB("david-lisnard")],["Wikipédia",WK("David_Lisnard")],["LCP, 1er avril 2026","https://lcp.fr/actualites/je-suis-candidat-david-lisnard-quitte-lr-et-relance-le-debat-sur-une-primaire-a-droite"]]},
+ retailleau:{ne:"Né en 1960 à Cholet (Maine-et-Loire)",
+  form:"Maîtrise d'économie (Nantes), Sciences Po Paris (1985).",
+  metier:"Au Puy du Fou aux côtés de Philippe de Villiers, puis à la tête d'une radio locale et d'une école de communication.",
+  parc:["Député de Vendée (1994-1997)","Président de la Vendée (2010-2015), puis de la région Pays de la Loire (2015-2017)","Sénateur de Vendée depuis 2004, président du groupe LR au Sénat (2014-2024)","Ministre de l'Intérieur (2024-2025)"],
+  parti:"Président des Républicains depuis mai 2025.",
+  cand:"Annoncée le 12 février 2026, puis choisi par les adhérents LR le 19 avril 2026 (73,8 %).",
+  past:"Première candidature.",
+  src:[["Assemblée nationale (fiche)",ANF("PA2538")],["Poligraph",PGB("bruno-retailleau")],["Wikipédia",WK("Bruno_Retailleau")],["Public Sénat, 12 février 2026","https://www.publicsenat.fr/actualites/politique/je-suis-pret-bruno-retailleau-se-declare-candidat-a-lelection-presidentielle-2027"],["LCP, 19 avril 2026","https://lcp.fr/actualites/presidentielle-bruno-retailleau-choisi-comme-candidat-officiel-des-republicains-435440"]]},
+ le_pen:{ne:"Née en 1968 à Neuilly-sur-Seine (Hauts-de-Seine)",
+  form:"Maîtrise de droit, DEA de droit pénal, certificat d'aptitude à la profession d'avocat (1992).",
+  metier:"Avocate au barreau de Paris (à partir de 1992).",
+  parc:["Députée européenne (2004-2017)","Présidente du Front national, devenu Rassemblement national (2011-2022)","Députée du Pas-de-Calais depuis 2017, présidente du groupe RN à l'Assemblée depuis 2022"],
+  parti:"Rassemblement national.",
+  cand:"Annoncée le 7 juillet 2026 au 20 h de TF1, le jour de la décision de la cour d'appel dans l'affaire des assistants parlementaires européens (détail dans Probité).",
+  past:"2012 : 17,90 % · 2017 : 21,30 %, puis 33,90 % au 2nd tour · 2022 : 23,15 %, puis 41,45 % au 2nd tour.",
+  src:[["Assemblée nationale (fiche)",ANF("PA720614")],["Poligraph",PGB("marine-le-pen")],["Wikipédia",WK("Marine_Le_Pen")],["LCP, 7 juillet 2026","https://lcp.fr/actualites/ce-soir-je-suis-candidate-a-l-election-presidentielle-annonce-marine-le-pen-438886"]]},
+ zemmour:{ne:"Né en 1958 à Montreuil (Seine-Saint-Denis)",
+  form:"Sciences Po Paris (1979).",
+  metier:"Journaliste politique (Le Quotidien de Paris, 1986-1994 ; Le Figaro, 1996-2009, puis à partir de 2013), essayiste et chroniqueur de télévision.",
+  parc:["Fonde Reconquête à l'occasion de sa première candidature (2021)"],
+  parti:"Reconquête, qu'il préside.",
+  cand:"Annoncée le 10 novembre 2026 sur TF1.",
+  past:"2022 : 7,07 % (1er tour).",
+  src:[["Poligraph",PGB("eric-zemmour")],["Wikipédia",WK("Éric_Zemmour")],["Euronews, 10 novembre 2026","https://fr.euronews.com/2026/11/10/eric-zemmour-annonce-sa-candidature-a-la-presidentielle"]]}
+};
+function bioHTML(c){const b=BIO[c],pm=PMETA[c];if(!b)return "";
+ const row=(t,v)=>`<div class="bio-r"><dt>${t}</dt><dd>${v}</dd></div>`;
+ return `<article class="bio" aria-label="Présentation de ${NAME[c]}"><div class="bio-h" style="--pc:${pm.col}"><span class="bio-dot" aria-hidden="true"></span><div><h2>${FULLN[c]||NAME[c]}</h2><p>${esc(pm.p)}</p></div></div>
+ <dl>${row("Naissance",esc(b.ne)+".")}${row("Formation",esc(b.form))}${row("Avant la politique",esc(b.metier))}
+ ${row("Parcours",`<ul>${b.parc.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`)}${row("Parti",esc(b.parti))}${row("Candidature 2027",esc(b.cand))}${row("Présidentielles passées",esc(b.past))}</dl>
+ <p class="src bio-s">Sources : ${b.src.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join(" · ")}</p></article>`}
+let BM=null;
+function openBio(c){BM=c;let m=document.getElementById("bmodal");
+ if(!m){m=document.createElement("div");m.id="bmodal";m.className="cmodal-like";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");document.body.appendChild(m)}
+ const i=CORD.indexOf(c),prev=CORD[(i+CORD.length-1)%CORD.length],next=CORD[(i+1)%CORD.length];
+ m.innerHTML=`<div class="cm-back" data-bclose="1"></div><div class="cm-box bm-box"><button class="cm-x" data-bclose="1" aria-label="Fermer">×</button>${bioHTML(c)}
+ <div class="cm-nav"><button class="cm-arrow" data-bopen="${prev}" aria-label="Candidat précédent">‹ ${NAME[prev]}</button><button class="cm-arrow" data-bopen="${next}" aria-label="Candidat suivant">${NAME[next]} ›</button></div></div>`;
+ m.hidden=false;document.body.classList.add("cm-on");const x=m.querySelector(".cm-x");if(x)x.focus()}
+function closeBio(){const m=document.getElementById("bmodal");if(m)m.hidden=true;document.body.classList.remove("cm-on");
+ const s=BM&&document.querySelector(`#phemi [data-psel="${BM}"]`);BM=null;if(s)s.focus()}
+document.addEventListener("keydown",e=>{if(!BM)return;if(e.key==="Escape")closeBio();
+ if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const i=CORD.indexOf(BM);openBio(CORD[(i+(e.key==="ArrowRight"?1:CORD.length-1))%CORD.length])}});
 /* ---------- Accueil : le parcours de la boussole ----------
    Une page qui se lit en défilant : une boussole suit une route d'étape en étape (candidats, mesures,
    votes, probité, tes réponses) jusqu'à l'urne. Chaque étape mène à la rubrique complète.
-   Les 3 questions de l'étape « Et toi ? » écrivent dans les mêmes réponses que « Me situer » (S.a). */
-const PQ=["q3","q2","q7"];
+   Les 10 questions de l'étape « Et toi ? » écrivent dans les mêmes réponses que « Me situer » (S.a).
+   Choix des 10 questions (règle fixe, recalculable) : pour chaque thème, la question MonVote où les positions
+   des dix candidats sont le plus dispersées (écart type sur l'échelle −2..+2) ; puis les 10 thèmes où cette
+   dispersion est la plus forte. Une question par thème, pour ne pas surreprésenter un sujet. */
+const PQ=["q3","q42","q38","q52","q49","q55","q5","q93","q4","q74"];
 let PSEL=null;
 function pSigns(){const N=CORD.length;
  return CORD.map((c,i)=>{const a=Math.PI*(1-(i+.5)/N),x=50+42*Math.cos(a),y=96-80*Math.sin(a);
   return `<button class="sign rv" type="button" data-psel="${c}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;transition-delay:${i*50}ms" aria-pressed="${PSEL===c}"><b>${NAME[c]}<small>${esc(PMETA[c].p)}</small></b></button>`}).join("")}
+const pWho=()=>`<div class="pwho" role="group" aria-label="Choisir un candidat">${CORD.map(c=>`<button type="button" data-psel="${c}" aria-pressed="${PSEL===c}">${NAME[c]}</button>`).join("")}</div>`;
+const pNone=()=>pWho()+`<p class="muted">Choisis un candidat, ici ou sur un panneau de l'étape 1.</p>`;
 function pChanges(){
- const who=`<div class="pwho" role="group" aria-label="Choisir un candidat">${CORD.map(c=>`<button type="button" data-psel="${c}" aria-pressed="${PSEL===c}">${NAME[c]}</button>`).join("")}</div>`;
- if(!PSEL)return who+`<p class="muted">Choisis un candidat, ici ou sur un panneau de l'étape 1.</p>`;
+ const who=pWho();
+ if(!PSEL)return pNone();
  return who+`<div class="ppanels">${topChanges(PSEL).map(([t,l],i)=>`<div class="ppan"><span class="pn">${i+1}</span><div><small>${t}</small>${esc(l)}</div></div>`).join("")}</div>
  <a class="go" href="#fiche-${PSEL}" data-fiche="${PSEL}">Voir la fiche complète de ${NAME[PSEL]} →</a>`}
+/* Étape 3 : aperçu des votes du parti du candidat choisi (les 3 plus récents) */
+function pVotesPrev(){if(!PSEL)return pNone();const c=PSEL;
+ const ch=PARTY[c]&&PARTY[c].an?"an":PARTY[c]&&PARTY[c].ep?"ep":null;
+ if(!ch)return pWho()+`<p class="muted">${esc(PMETA[c].p)} n'a ni groupe à l'Assemblée ni eurodéputé : pas de votes à montrer pour ${NAME[c]}.</p>`;
+ const vs=(ch==="an"?AN.votes.filter(v=>v.type==="texte"):EP).filter(v=>pPos(v,c,ch)!=null).sort((a,b)=>b.date.localeCompare(a.date));
+ const cnt=[1,-1,0].map(p=>vs.filter(v=>pPos(v,c,ch)===p).length);
+ const t=v=>ch==="an"?v.titre.replace(/^l'ensemble (du |de la |de l')/,"").replace(/^./,x=>x.toUpperCase()):v.titre;
+ return pWho()+`<p class="muted">${pName(c,ch)}, ${ch==="an"?"à l'Assemblée nationale":"au Parlement européen"} : ${vs.length} votes finaux, ${cnt[0]} pour, ${cnt[1]} contre, ${cnt[2]} abstentions. Les trois plus récents :</p>
+ <div class="pvprev">${vs.slice(0,3).map(v=>`<div class="pvp"><span class="mono">${esc(v.date)}</span><span class="pvp-t">${esc(t(v))}</span>${pBadge(pPos(v,c,ch))}</div>`).join("")}</div>
+ <button class="go" data-pvgo="${c}" data-ch="${ch}">Voir ses votes thème par thème, à côté de ses propositions →</button>`}
+/* Étape 4 : aperçu des affaires et fact-checks du candidat choisi */
+function pJusticePrev(){if(!PSEL)return pNone();const c=PSEL;
+ const mine=AFF.filter(a=>a.cand===c&&MIS.includes(a.role_code)), fc=FC.filter(f=>f.cand===c).length;
+ const parts=STORD.map(st=>[st,mine.filter(a=>a.stade===st).length]).filter(x=>x[1]);
+ return pWho()+`<div class="pjprev"><div class="pjn"><b>${mine.length}</b><span>affaire${mine.length>1?"s":""} où ${NAME[c]} est mis${c==="le_pen"?"e":""} en cause</span></div><div class="pjn"><b>${fc}</b><span>déclaration${fc>1?"s":""} vérifiée${fc>1?"s":""} par des fact-checkeurs</span></div></div>
+ ${parts.length?`<p class="muted">Dont ${parts.map(([st,n])=>`${n} ${STLAB[st]}`).join(", ")}.</p>`:`<p class="muted">Aucune affaire où il ou elle est mis en cause dans la base Poligraph.</p>`}
+ <p class="muted">Une procédure en cours n'est pas une culpabilité : la présomption d'innocence s'applique.</p>
+ <p class="pgo"><button class="go" data-cgo="justice" data-c="${c}">Voir ses affaires →</button><button class="go" data-cgo="factchecks" data-c="${c}">Voir ses fact-checks →</button></p>`}
 function pQuestions(){return PQ.map(id=>Q.find(q=>q.qid===id)).filter(Boolean).map(q=>`<div class="pq rv"><small class="muted">${THNAME[q.theme]||""}</small><h3>${esc(q.text)}</h3>
  <div class="pqa" role="group" aria-label="Ton avis">${[-2,-1,0,1,2].map(v=>`<button type="button" data-pq="${q.qid}" data-v="${v}" aria-pressed="${S.a[q.qid]===v}">${["Tout à fait contre","Plutôt contre","Neutre","Plutôt pour","Tout à fait pour"][v+2]}</button>`).join("")}</div></div>`).join("")}
 function pResult(){const n=nAnswered();
@@ -1626,7 +1783,6 @@ function pResult(){const n=nAnswered();
  <div class="pres">${affinity().map(([c,s])=>`<div class="prr"><span>${c[1]}</span><span class="t"><i style="width:${s===null?0:Math.round(s*100)}%"></i></span><span class="v">${pct(s)}</span></div>`).join("")}</div>
  ${n<10?`<p class="muted">Avec ${n} réponse${n>1?"s":""}, ce classement change encore beaucoup. Il ne dit pas pour qui voter : il ignore le réalisme, le financement, les votes passés et la probité.</p>`:""}`}
 function renderParcours(){
- const nAN=(AN.votes||[]).length, nEP=(EP||[]).length;
  document.getElementById("v-accueil").innerHTML=`<svg id="route" aria-hidden="true"><path id="rbase" fill="none" stroke="#9aa0a7" stroke-width="6" stroke-dasharray="2 16" stroke-linecap="round"/><path id="rdone" fill="none" stroke="#ff6b35" stroke-width="6" stroke-linecap="round"/></svg>
  <svg id="trav" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#fff" stroke="#141b24" stroke-width="4"/><g id="needle"><path d="M32 8 L40 32 L32 56 L24 32Z" fill="#141b24"/><path d="M32 8 L40 32 L24 32Z" fill="#ff6b35"/></g><circle cx="32" cy="32" r="3.5" fill="#fff"/></svg>
  <section class="pst" id="p-depart" data-l="Départ"><div class="box">
@@ -1636,24 +1792,23 @@ function renderParcours(){
   <p class="muted quick">Pressé ? <button class="linkbtn" data-goview="cartes">Voir les candidats</button> ou <button class="linkbtn" data-goview="themes">faire le test directement</button>.</p></div></section>
  <section class="pst dk r" id="p-qui" data-l="Les candidats"><div class="box wbox">
   <span class="etape">Étape 1</span><h2 class="rv">Qui se présente ?</h2>
-  <p class="muted rv">Dix candidats déclarés, placés de la gauche vers la droite comme dans l'hémicycle. Touche un panneau pour voir ce qu'il ou elle changerait.</p>
+  <p class="muted rv">Dix candidats déclarés, placés de la gauche vers la droite comme dans l'hémicycle. Touche un panneau pour découvrir qui il ou elle est.</p>
   <div class="phemi" id="phemi">${pSigns()}</div></div></section>
  <section class="pst" id="p-change" data-l="Leurs mesures"><div class="box">
   <span class="etape">Étape 2</span><h2 class="rv">Ce qu'ils changeraient</h2>
   <p class="muted rv">Les cinq changements où chaque candidat se distingue le plus des autres, d'après ses positions MonVote2027.</p>
   <div id="pchg">${pChanges()}</div></div></section>
  <section class="pst dk r" id="p-votes" data-l="Les votes"><div class="box">
-  <span class="etape">Étape 3</span><h2 class="rv">Ce que leurs partis votent</h2>
-  <p class="rv">Dire, c'est une chose. La route passe par l'Assemblée nationale et le Parlement européen : comment chaque groupe a voté, scrutin par scrutin, et qui vote avec qui.</p>
-  <p class="muted rv">${nAN} scrutins à l'Assemblée et ${nEP} au Parlement européen, plus les cas où un candidat dit une chose et son parti en vote une autre.</p>
-  <button class="go" data-goview="votes">Voir les votes →</button></div></section>
+  <span class="etape">Étape 3</span><h2 class="rv">Ce que leurs partis ont voté</h2>
+  <p class="rv">Proposer, c'est une chose. Ici, les votes réels du parti de chaque candidat, à l'Assemblée nationale et au Parlement européen, rangés par thème à côté de ses propositions.</p>
+  <div id="pvot">${pVotesPrev()}</div></div></section>
  <section class="pst" id="p-justice" data-l="La probité"><div class="box">
   <span class="etape">Étape 4</span><h2 class="rv">Ce que dit la justice</h2>
-  <p class="rv">Les affaires judiciaires, condamnations définitives ou non, procédures en cours et relaxes, et ${FC.length} déclarations vérifiées par des fact-checkeurs.</p>
-  <p class="pgo"><button class="go" data-goview="justice">Voir la justice →</button><button class="go" data-goview="factchecks">Voir les fact-checks →</button></p></div></section>
+  <p class="rv">Les affaires judiciaires recensées par Poligraph, du stade de l'enquête à la condamnation définitive ou à la relaxe, et les déclarations vérifiées par des fact-checkeurs.</p>
+  <div id="pjus">${pJusticePrev()}</div></div></section>
  <section class="pst dk r" id="p-vous" data-l="Et toi ?"><div class="box">
   <span class="etape">Étape 5</span><h2 class="rv">Et toi ?</h2>
-  <p class="rv">Trois questions pour commencer. Les positions des candidats ne s'affichent pas : seul ton classement apparaît, à l'arrivée.</p>
+  <p class="rv">Dix questions, une par thème : celles sur lesquelles les candidats sont le plus divisés. Les positions des candidats ne s'affichent pas : seul ton classement apparaît, à l'arrivée.</p>
   <div id="pqs">${pQuestions()}</div>
   <button class="go" data-goview="themes">Continuer avec les 100 questions →</button></div></section>
  <section class="pst dk c" id="p-arrivee" data-l="Arrivée"><div class="box">
@@ -1696,13 +1851,17 @@ function parcoursMove(){
 addEventListener("scroll",()=>requestAnimationFrame(parcoursMove),{passive:true});
 addEventListener("resize",()=>requestAnimationFrame(parcoursBuild));
 document.addEventListener("click",e=>{
- const s=e.target.closest("[data-psel]");if(s){PSEL=s.dataset.psel;document.getElementById("pchg").innerHTML=pChanges();
-  document.querySelectorAll("#phemi [data-psel]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.psel===PSEL));
-  if(s.classList.contains("sign"))document.getElementById("p-change").scrollIntoView({behavior:"smooth"});parcoursBuild();return}
+ const s=e.target.closest("[data-psel]");if(s){pSelect(s.dataset.psel);if(s.classList.contains("sign"))openBio(PSEL);return}
+ const bo=e.target.closest("[data-bopen]");if(bo){pSelect(bo.dataset.bopen);openBio(PSEL);return}
+ if(e.target.closest("[data-bclose]")){closeBio();return}
+ const pv=e.target.closest("[data-pvgo]");if(pv){PV.cand=pv.dataset.pvgo;PV.ch=pv.dataset.ch;PV.cmp=null;PV.more={};renderEP();show("votes");scrollTo(0,0);return}
  const q=e.target.closest("[data-pq]");if(q){const id=q.dataset.pq,v=+q.dataset.v;if(S.a[id]===v)delete S.a[id];else S.a[id]=v;save();
   q.parentNode.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",S.a[id]===+b.dataset.v));
   document.getElementById("pres").innerHTML=pResult();renderThemes();parcoursBuild();return}
  const g=e.target.closest("[data-pgo]");if(g){const el=document.getElementById(g.dataset.pgo);if(el)el.scrollIntoView({behavior:"smooth"})}});
+function pSelect(c){PSEL=c;
+ for(const [id,f] of [["pchg",pChanges],["pvot",pVotesPrev],["pjus",pJusticePrev]]){const el=document.getElementById(id);if(el)el.innerHTML=f()}
+ document.querySelectorAll("#phemi [data-psel]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.psel===PSEL));parcoursBuild()}
 /* En revenant sur l'accueil : reprendre les réponses données entre-temps dans « Me situer ». */
 function parcoursRefresh(){if(!document.getElementById("pres"))return;
  document.querySelectorAll("#pqs [data-pq]").forEach(b=>b.setAttribute("aria-pressed",S.a[b.dataset.pq]===+b.dataset.v));
