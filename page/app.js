@@ -100,7 +100,7 @@ function qHTML(q){
 function renderThemes(){
  const th=THEMES.find(t=>t.id===curTheme), w=S.w[th.id]??2, qs=Q.filter(q=>q.theme===th.id);
  const chip=t=>`<button class="chip" data-th="${t.id}" aria-pressed="${t.id===curTheme}">${t.name}</button>`;
- let h=`<div class="themepick"><div class="chips" role="group" aria-label="Thèmes principaux">${THEMES.filter(t=>!t.extra).map(chip).join("")}</div><div class="chipgrp"><span class="grplab">Autres thèmes</span><div class="chips" role="group" aria-label="Autres thèmes">${THEMES.filter(t=>t.extra).map(chip).join("")}</div></div></div>
+ let h=`<div id="aff-box"></div><div class="themepick"><div class="chips" role="group" aria-label="Thèmes principaux">${THEMES.filter(t=>!t.extra).map(chip).join("")}</div><div class="chipgrp"><span class="grplab">Autres thèmes</span><div class="chips" role="group" aria-label="Autres thèmes">${THEMES.filter(t=>t.extra).map(chip).join("")}</div></div></div>
  <div class="block"><h2>${th.name}</h2>
  <div class="weight"><label for="w-${th.id}" class="mono">Importance pour moi</label><input id="w-${th.id}" type="range" min="0" max="3" step="1" value="${w}" data-w="${th.id}"><span class="mono" id="wl">${["Aucune","Faible","Moyenne","Forte"][w]}</span></div></div>
  <div class="block"><h3>Ce qu'il faut regarder sur ce thème</h3><div class="lookfor">${th.look.map(l=>`<div><b>${l[0]}</b><span>${l[1]}</span></div>`).join("")}</div></div>
@@ -111,20 +111,28 @@ function renderThemes(){
  if(th.ms.length)h+=`<div class="block"><h3>Mesures phares sourcées</h3><div class="measures">${th.ms.map(m=>`<div class="m"><div class="who">${NAME[m[0]]}</div><div class="what">${m[1]}${m[4]==="old"?'<span class="tag old">source 2022-2024</span>':""}<div class="src"><a href="${m[3]}" target="_blank" rel="noopener">${m[2]}</a></div></div></div>`).join("")}</div>
  <p class="src">Absent de la liste = aucune mesure trouvée dans les sources lues, pas forcément absence de proposition.</p></div>`;
  document.getElementById("v-themes").innerHTML=h;
+ renderAff();
 }
 
+/* Mon affinité : bloc en tête de « Comparer > Thème par thème », recalculé à chaque réponse. */
+let affOpen=false;
 function renderAff(){
+ const box=document.getElementById("aff-box");if(!box)return;
  const res=C.map(c=>{let num=0,den=0;Q.forEach(q=>{const u=S.a[q.qid],w=S.w[q.theme]??2,p=q.pos[c[0]];if(u===undefined||w===0||p==null)return;num+=w*(4-Math.abs(u-p));den+=w*4});return [c,den?num/den:null]});
  const n=Object.keys(S.a).filter(k=>Q.some(q=>q.qid===k)).length;
  res.sort((a,b)=>(b[1]??-1)-(a[1]??-1));
- let h=`<div class="block"><h2>Mon affinité</h2><p class="lede">Tu as répondu à ${n} question${n>1?"s":""} sur ${Q.length}. Pour chaque question, plus ta position est proche de celle du candidat, plus il marque de points ; chaque thème compte selon l'importance que tu lui as donnée.</p></div>`;
- if(!n)h+=`<p class="note">Réponds à quelques questions dans l'onglet Thèmes : ton classement apparaîtra ici.</p>`;
- else h+=`<div class="bars">${res.map(([c,s])=>`<div class="bar"><span class="mono">${c[1]}</span><div class="track"><div class="fill" style="width:${s===null?0:Math.round(s*100)}%"></div></div><span class="v">${s===null?"—":Math.round(s*100)+" %"}</span></div>`).join("")}</div>
+ const pct=s=>s===null?"—":Math.round(s*100)+" %";
+ let h=`<div class="card affbox"><h3>Mon affinité</h3>`;
+ if(!n)h+=`<p>Clique sur ta position (de −− à ++) sous les questions de chaque thème : ton classement des candidats s'affiche ici au fur et à mesure.</p>`;
+ else h+=`<p>Tu as répondu à ${n} question${n>1?"s":""} sur ${Q.length}. Les plus proches de toi : ${res.slice(0,3).map(([c,s])=>`<b>${c[1]}</b> (${pct(s)})`).join(", ")}.</p>`;
+ h+=`<details id="aff-det"${affOpen?" open":""}><summary class="src">${n?"Voir le classement complet, ":""}sauvegarder ou importer mes réponses</summary>`;
+ if(n)h+=`<div class="bars">${res.map(([c,s])=>`<div class="bar"><span class="mono">${c[1]}</span><div class="track"><div class="fill" style="width:${s===null?0:Math.round(s*100)}%"></div></div><span class="v">${pct(s)}</span></div>`).join("")}</div>
+ <p class="src">Pour chaque question, plus ta position est proche de celle du candidat, plus il marque de points ; chaque thème compte selon l'importance que tu lui as donnée (curseur « Importance pour moi »).</p>
  <p class="note">Ce score ne dit pas pour qui voter. Les questions sont formulées par MonVote2027, et le score ignore le réalisme, le financement, les votes passés et la probité. Sers-t'en pour repérer des surprises, puis va lire le détail.</p>`;
- h+=`<div class="card"><h3>Sauvegarder mes réponses</h3><p class="src">Tes réponses restent dans ce navigateur seulement. Pour les retrouver sur un autre appareil, copie ce texte et colle-le là-bas.</p>
+ h+=`<h4>Sauvegarder mes réponses</h4><p class="src">Tes réponses restent dans ce navigateur seulement. Pour les retrouver sur un autre appareil, copie ce texte et colle-le là-bas.</p>
  <textarea id="exp" aria-label="Export">${esc(JSON.stringify(S))}</textarea>
- <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="cp">Copier</button><button class="btn ghost" id="imp">Importer ce texte</button><button class="btn ghost" id="rst">Tout effacer</button></div><p class="src" id="msg"></p></div>`;
- document.getElementById("v-affinite").innerHTML=h;
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="cp">Copier</button><button class="btn ghost" id="imp">Importer ce texte</button><button class="btn ghost" id="rst">Tout effacer</button></div><p class="src" id="msg"></p></details></div>`;
+ box.innerHTML=h;
 }
 
 const THNAME=Object.fromEntries(THEMES.map(t=>[t.id,t.name]));
@@ -445,8 +453,30 @@ function renderMethode(){
  <p class="src">Code source : <a href="${REPO}" target="_blank" rel="noopener">${REPO.replace("https://","")}</a></p></div>`;
 }
 
-function show(v){document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));document.querySelectorAll("section.view").forEach(s=>s.hidden=s.id!=="v-"+v);if(v==="affinite")renderAff();if(v==="votes")renderEP();if(v==="duel")renderDuel();if(v==="programmes")renderProg()}
-document.querySelector("nav.tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(b)show(b.dataset.v)});
+/* Navigation : 4 onglets, certains avec des sous-onglets. Chaque vue garde son id (cartes, themes, duel…),
+   si bien que show("duel") ou show("justice") marchent depuis n'importe où. Les anciennes adresses
+   (#programmes, #affinite) renvoient vers la vue qui les a remplacées. */
+const NAV=[
+ {g:"candidats",v:[["cartes","Candidats"]]},
+ {g:"comparer",v:[["themes","Thème par thème"],["duel","Face à face"]]},
+ {g:"votes",v:[["votes","Votes"]]},
+ {g:"probite",v:[["justice","Justice"],["factchecks","Fact-checks"],["controverses","Controverses"]]}];
+const VALIAS={programmes:"cartes",affinite:"themes"};
+const VIEWS=[...NAV.flatMap(n=>n.v.map(x=>x[0])),"methode"];
+const lastSub={};
+function show(v){
+ v=VALIAS[v]||v;if(!VIEWS.includes(v))return;
+ const grp=NAV.find(n=>n.v.some(x=>x[0]===v));if(grp)lastSub[grp.g]=v;
+ document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",!!grp&&b.dataset.g===grp.g));
+ const sub=document.getElementById("gsub");
+ if(grp&&grp.v.length>1){sub.hidden=false;sub.innerHTML=grp.v.map(([id,t])=>`<button role="tab" data-v="${id}" aria-selected="${id===v}">${t}</button>`).join("")}
+ else{sub.hidden=true;sub.innerHTML=""}
+ document.querySelectorAll("section.view").forEach(s=>s.hidden=s.id!=="v-"+v);
+ if(history.replaceState)history.replaceState(null,"","#"+v);
+ if(v==="votes")renderEP();if(v==="duel")renderDuel()}
+document.querySelector("nav.tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-g]");if(!b)return;const grp=NAV.find(n=>n.g===b.dataset.g);show(lastSub[grp.g]||grp.v[0][0])});
+document.getElementById("gsub").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(b)show(b.dataset.v)});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-goview]");if(b){show(b.dataset.goview);window.scrollTo&&window.scrollTo(0,0)}});
 
 const pop=document.getElementById("pop");
 document.addEventListener("click",e=>{
@@ -457,12 +487,12 @@ document.addEventListener("click",e=>{
  const sb=e.target.closest("[data-src]");if(sb){openSrc=openSrc===sb.dataset.src?null:sb.dataset.src;renderThemes();return}
  const q=e.target.closest("button[data-q]");if(q){const v=+q.dataset.v;if(S.a[q.dataset.q]===v)delete S.a[q.dataset.q];else S.a[q.dataset.q]=v;save();renderThemes();return}
  if(e.target.id==="cp"){const ta=document.getElementById("exp"),m=document.getElementById("msg");navigator.clipboard.writeText(ta.value).then(()=>m.textContent="Copié.").catch(()=>{ta.select();m.textContent="Sélectionné : copie-le manuellement."});return}
- if(e.target.id==="imp"){try{const o=JSON.parse(document.getElementById("exp").value);if(o&&o.a&&o.w){S=o;save();renderAff();document.getElementById("msg").textContent="Réponses importées."}}catch(err){document.getElementById("msg").textContent="Texte invalide : colle exactement le texte copié depuis l'autre appareil."}return}
- if(e.target.id==="rst"){S={a:{},w:{}};save();renderAff();return}
+ if(e.target.id==="imp"){try{const o=JSON.parse(document.getElementById("exp").value);if(o&&o.a&&o.w){S=o;save();renderThemes();document.getElementById("msg").textContent="Réponses importées."}}catch(err){document.getElementById("msg").textContent="Texte invalide : colle exactement le texte copié depuis l'autre appareil."}return}
+ if(e.target.id==="rst"){S={a:{},w:{}};save();renderThemes();return}
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape")pop.hidden=true});
-document.addEventListener("toggle",e=>{const d=e.target;if(d.classList&&d.classList.contains("dcard")){if(d.open){DU.open=d.dataset.dth;document.querySelectorAll(".dcard[open]").forEach(o=>{if(o!==d)o.open=false})}else if(DU.open===d.dataset.dth)DU.open=null}},true);
-document.addEventListener("input",e=>{if(e.target.dataset.w){const v=+e.target.value;S.w[e.target.dataset.w]=v;save();document.getElementById("wl").textContent=["Aucune","Faible","Moyenne","Forte"][v]}});
+document.addEventListener("toggle",e=>{const d=e.target;if(d.id==="aff-det"){affOpen=d.open;return}if(d.classList&&d.classList.contains("dcard")){if(d.open){DU.open=d.dataset.dth;document.querySelectorAll(".dcard[open]").forEach(o=>{if(o!==d)o.open=false})}else if(DU.open===d.dataset.dth)DU.open=null}},true);
+document.addEventListener("input",e=>{if(e.target.dataset.w){const v=+e.target.value;S.w[e.target.dataset.w]=v;save();document.getElementById("wl").textContent=["Aucune","Faible","Moyenne","Forte"][v];renderAff()}});
 document.addEventListener("change",e=>{const id=e.target.id,v=e.target.value;
  if(id.startsWith("ff-")){FF[id.slice(3)]=v;renderFC()}
  if(id.startsWith("pv-")&&id!=="pv-q"){PV[id.slice(3)]=v;PV.n=20;renderEP()}
@@ -499,5 +529,5 @@ Promise.all(["questions","affaires","factchecks","meta","europarl","an"].map(n=>
 .then(([q,a,f,m,ep,an])=>{Q=q;AFF=a;FC=f;META=m;EP=ep;AN=an;
  document.getElementById("stamp").innerHTML=`Données du ${esc(m.built_at)}<br>1er tour : 18 avril 2027<br>2nd tour : 2 mai 2027`;
  renderCartes();renderThemes();renderEP();renderJustice();renderFC();renderContro();renderMethode();
- const h0=(location.hash||"").slice(1);if(["cartes","programmes","themes","affinite","duel","votes","justice","factchecks","controverses","methode"].includes(h0))show(h0);})
+ const h0=(location.hash||"").slice(1);if(h0)show(h0);})
 .catch(err=>{document.getElementById("v-themes").innerHTML=`<p class="note">Les données n'ont pas pu être chargées (${esc(err.message)}). Recharge la page ; si le problème persiste, les fichiers de données manquent dans la publication.</p>`});
