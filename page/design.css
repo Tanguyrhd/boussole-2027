@@ -165,8 +165,10 @@ select,input[type="search"]{border-color:#c9ced5;border-radius:6px;min-height:40
 .pq{background:#fff;color:var(--ink);border-radius:10px;padding:18px 20px;margin-top:16px}
 .pq h3{margin:4px 0 12px;font-size:1.12rem}
 .pq .muted{color:var(--muted)!important}
-.pqa{display:flex;flex-wrap:wrap;gap:6px}
-.pqa button{border-width:1.5px;font-size:.9rem;min-height:40px;padding:0 12px}
+.pq h3{text-wrap:pretty}
+.pqa{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.pqa button{border-width:1.5px;border-radius:8px;font-size:.88rem;line-height:1.2;min-height:48px;padding:4px 6px;text-align:center}
+@media (max-width:560px){.pqa{grid-template-columns:1fr}.pqa button{min-height:44px}}
 .urne{width:min(240px,55vw);display:block;margin:10px auto 24px}
 .pres{display:grid;gap:9px;margin:20px 0;text-align:left}
 .prr{display:grid;grid-template-columns:130px minmax(0,1fr) 52px;gap:12px;align-items:center}
