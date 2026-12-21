@@ -15,7 +15,7 @@ Quatre onglets, certains avec des sous-onglets. Chaque vue garde son adresse (`#
 | Candidats | — | Hémicycle des 10 candidats et état de leur programme. Un clic ouvre la fiche : la carte (jauges, ce qui changerait, votes du parti), puis tout le programme, thème par thème (`page/programmes.js`). | MonVote2027, programmes officiels, Poligraph, presse |
 | Comparer | Me situer | 100 questions de MonVote2027 rangées en 12 thèmes, avec la position des 10 candidats et les sources. « Mon classement » (score de proximité, stocké dans le navigateur) est recalculé à chaque réponse : colonne de droite sur ordinateur, barre en bas de l'écran sur mobile. | MonVote2027 |
 | Comparer | Face à face | Deux candidats comparés question par question, plus les votes de leurs partis à l'Assemblée et au Parlement européen. | MonVote2027, open data AN, HowTheyVote |
-| Votes | — | Partis uniquement : « Proximité entre partis » et « Dit / a voté ». | open data AN, HowTheyVote |
+| Votes | — | Partis uniquement : « Proximité entre partis » (avec qui chaque parti vote, et où deux partis se séparent). | open data AN, HowTheyVote |
 | Probité | Justice | Affaires où chaque candidat est mis en cause, par stade et par type, puis le détail. | Poligraph |
 | Probité | Fact-checks | Déclarations vérifiées dont le candidat est l'auteur direct, filtrables. | Poligraph |
 | Probité | Controverses | Polémiques classées par niveau de preuve. | curé à la main |
@@ -36,7 +36,7 @@ Quatre onglets, certains avec des sous-onglets. Chaque vue garde son adresse (`#
 Tout lancer : `bash run_all.sh` (incrémental) ou `bash run_all.sh --fresh` (re-télécharge tout ; l'ancien `raw/` est archivé).
 Python 3, bibliothèque standard uniquement.
 
-Hors pipeline : `scripts/fetch_votes.py` télécharge les votes individuels des candidats députés (API Poligraph, `raw/poligraph/votes/`). Il sert au prototype de détection « Dit / a voté », qui est gardé en local (`detect/`, exclu du dépôt) tant que ses cas ne sont pas vérifiés.
+Hors pipeline : `scripts/fetch_votes.py` télécharge les votes individuels des candidats députés (API Poligraph, `raw/poligraph/votes/`). Il servait au prototype « Dit / a voté », retiré du site le 21/12/2026 faute de cas assez nombreux et assez sûrs (les cas publiés restent dans l’historique git).
 
 ### Structure de la page
 

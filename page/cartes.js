@@ -171,7 +171,6 @@ function cardHTML(c){
  const per={},top=[];for(const r of pool){const t=r[1].theme;if((per[t]||0)>=2)continue;per[t]=(per[t]||0)+1;top.push(r);if(top.length===5)break}
  /* même ordre sur toutes les cartes : l'ordre des thèmes du site */
  const TO=THEMES.map(t=>t.id);top.sort((a,b)=>TO.indexOf(a[1].theme)-TO.indexOf(b[1].theme)||a[1].n-b[1].n);
- const dv=(typeof DITVOTE!=="undefined"?DITVOTE.filter(x=>x.cand===c).length:0);
  const front=`<div class="cface cfront">
   <div class="chead" style="background:${pm.col}"><span class="cini">${party?esc(PARTY[c]&&(PARTY[c].an||PARTY[c].ep)||pm.p).slice(0,3):ini}</span><div><div class="cname">${party?esc(pm.p):NAME[c]}</div><div class="csub">${party?"candidat : "+NAME[c]:esc(pm.p)}</div></div></div>
   <div class="cfam"><span>${esc(pm.fam)}</span><span class="mono" title="Questions où il veut un changement fort par rapport à aujourd'hui">${d.rupt.length} changement${d.rupt.length>1?"s":""} fort${d.rupt.length>1?"s":""}</span></div>
@@ -183,7 +182,7 @@ function cardHTML(c){
   <div class="chead slim" style="background:${pm.col}"><div class="cname">${party?esc(pm.p):NAME[c]}</div></div>
   ${ms.length?`<div class="csec"><div class="cst">Mesures phares</div><ul class="clist small">${ms.map(([t,m])=>`<li><span class="cth">${esc(t)}</span>${m[1]} <a class="src" href="${m[3]}" target="_blank" rel="noopener">source</a></li>`).join("")}</ul></div>`:""}
   ${d.keep.length?`<div class="csec"><div class="cst">Ce qu'il garderait</div><ul class="clist small">${d.keep.slice(0,3).map(([l])=>`<li>${esc(l)}</li>`).join("")}</ul></div>`:""}
-  <div class="csec"><div class="cst">${party?"Comment le parti vote":"Comment vote son parti"}</div><ul class="clist small">${partyVotes(c)||"<li>Pas de groupe au Parlement.</li>"}${dv?`<li>${dv} cas « Dit / a voté » publié${dv>1?"s":""}.</li>`:""}</ul></div>
+  <div class="csec"><div class="cst">${party?"Comment le parti vote":"Comment vote son parti"}</div><ul class="clist small">${partyVotes(c)||"<li>Pas de groupe au Parlement.</li>"}</ul></div>
   <div class="clinks"><button class="linkbtn" data-cgo="duel" data-c="${c}">Face à face</button><button class="linkbtn" data-cgo="justice" data-c="${c}">Justice</button><button class="linkbtn" data-cgo="factchecks" data-c="${c}">Fact-checks</button></div>
   <button class="cflip" data-cflip="${c}">Retourner la carte ↻</button></div>`;
  return `<article class="ccardx${flipped?" flipped":""}" style="--pc:${pm.col}" aria-label="Carte ${NAME[c]}"><div class="cinner">${front}${back}</div></article>`;
@@ -235,7 +234,7 @@ function renderCartes(){
 }
 /* Fiche candidat : une page à elle, avec un sommaire. */
 function ficheHTML(c){
- const pm=PMETA[c], d=cardData(c), ms=measuresOf(c), dv=(typeof DITVOTE!=="undefined"?DITVOTE.filter(x=>x.cand===c).length:0);
+ const pm=PMETA[c], d=cardData(c), ms=measuresOf(c);
  const al=ALPHA(), i=al.indexOf(c), prev=al[(i+al.length-1)%al.length], next=al[(i+1)%al.length];
  const toc=[["f-pos","Positions"],["f-chg","Ce qui changerait"],["f-prog","Programme"],["f-vote","Votes de son parti"],["f-prob","Probité"]];
  return `<p class="crumb"><a href="#cartes" data-goview="cartes">Candidats</a> › ${NAME[c]}</p>
@@ -248,7 +247,7 @@ function ficheHTML(c){
  <section id="f-chg"><h2>Ce qui changerait</h2><ul class="flist">${topChanges(c).map(([t,l])=>`<li><span class="cth">${t}</span>${esc(l)}</li>`).join("")}</ul>
   ${d.keep.length?`<h3>Ce qu'il ou elle garderait</h3><ul class="flist">${d.keep.slice(0,3).map(([l,q])=>`<li><span class="cth">${THNAME[q.theme]}</span>${esc(l)}</li>`).join("")}</ul>`:""}</section>
  <section id="f-prog">${progHTML(c)}</section>
- <section id="f-vote"><h2>Votes de son parti</h2><ul class="flist">${partyVotes(c)||"<li>Pas de groupe au Parlement.</li>"}${dv?`<li>${dv} cas « Dit / a voté » publié${dv>1?"s":""} dans la rubrique Votes.</li>`:""}</ul>
+ <section id="f-vote"><h2>Votes de son parti</h2><ul class="flist">${partyVotes(c)||"<li>Pas de groupe au Parlement.</li>"}</ul>
   <p><button class="linkbtn" data-goview="votes">Voir tous les votes</button></p></section>
  <section id="f-prob"><h2>Probité</h2><p>Les affaires judiciaires qui le ou la concernent, recensées par Poligraph, et ses déclarations vérifiées par des fact-checkeurs.</p>
   <p class="fbtns"><button class="linkbtn" data-cgo="justice" data-c="${c}">Voir ses affaires</button><button class="linkbtn" data-cgo="factchecks" data-c="${c}">Voir ses fact-checks</button></p></section>
