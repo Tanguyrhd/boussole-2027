@@ -10,6 +10,9 @@ import shutil
 from pathlib import Path
 P = Path(__file__).resolve().parent
 SITE = P.parent / "docs"  # dossier servi par GitHub Pages
+# Domaine personnalisé : écrit dans docs/CNAME, que GitHub Pages lit pour servir le site sur ce nom.
+# Mettre None pour revenir à l'adresse tanguyrhd.github.io/boussole-2027.
+DOMAIN = "boussolepresidentielle.fr"
 r = lambda n: (P / n).read_text(encoding="utf-8")
 inner_head = r("head.html") + r("base.css") + "\n" + r("extra.css")
 inner_body = r("body.html") + "\n<script>\n" + r("glossaire.js") + r("app.js") + r("cartes.js") + r("programmes.js") + "\n</script>\n"
@@ -49,5 +52,9 @@ static = STATIC_HEAD + inner_head.replace('<meta name="claude:viewport-fit-sides
          + "</head>\n<body>\n" + inner_body.replace("\n<script>", FOOTER + "<script>", 1) + "</body>\n</html>\n"
 (SITE / "index.html").write_text(static, encoding="utf-8")
 (SITE / ".nojekyll").write_text("", encoding="utf-8")  # GitHub Pages sert les fichiers tels quels
+if DOMAIN:
+    (SITE / "CNAME").write_text(DOMAIN + "\n", encoding="utf-8")
+else:
+    (SITE / "CNAME").unlink(missing_ok=True)
 copy_data(SITE)
 print("page/index.html et docs/index.html construits ; données :", sorted(p.name for p in (SITE / "data").glob("*.json")))

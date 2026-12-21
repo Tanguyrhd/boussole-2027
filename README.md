@@ -2,7 +2,7 @@
 
 Comparateur personnel et sourcé de la présidentielle française de 2027.
 
-**Site : https://tanguyrhd.github.io/boussole-2027/**
+**Site : https://boussolepresidentielle.fr/**
 
 Page personnelle, non affiliée à un parti ni à un média. Elle porte `noindex` : elle n'apparaît pas dans les moteurs de recherche, mais toute personne ayant le lien peut l'ouvrir.
 
