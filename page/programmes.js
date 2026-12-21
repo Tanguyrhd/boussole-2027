@@ -109,6 +109,7 @@ function progHTML(c){
  <p class="src">Mesures résumées à partir des sources citées, au 21 décembre 2026 (${esc(party)}). Les programmes évoluent jusqu'à l'élection : vérifie la source avant de citer un candidat.</p>
  <p><button class="linkbtn" data-progcmp="1">Comparer avec les autres candidats, thème par thème</button></p></div>`;
 }
+/* Sous l'hémicycle : où en est le programme de chacun, un clic ouvre sa fiche. */
 document.addEventListener("click",e=>{
  if(e.target.closest("[data-progcmp]")){show("themes");window.scrollTo&&window.scrollTo(0,0)}
 });

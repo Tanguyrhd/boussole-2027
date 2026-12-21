@@ -15,7 +15,7 @@ h1,h2,h3,h4{font-stretch:100%;letter-spacing:-.01em}
 h2{font-size:1.75rem}
 .ptitle{font-size:clamp(2.1rem,4.5vw,3rem);font-weight:800;line-height:1.05}
 a{color:var(--ink);text-underline-offset:3px}
-.lede{font-size:1.1rem;max-width:62ch}
+.lede{font-size:1.1rem;max-width:none}
 /* plus de libellés en capitales espacées */
 .mono,.grplab,.cst,.cth,.mine .lbl,.dv-lab,.dgh,.jfam,.st,.tag,.badge-type,.posb,.lab,.col .lab,.lvl .badge{text-transform:none!important;letter-spacing:0!important}
 .mono{font-size:.9rem}
@@ -69,7 +69,19 @@ nav.tabs button[aria-selected="true"]{color:var(--ink);border:0;box-shadow:inset
 .linkbtn{text-decoration:underline;text-underline-offset:3px;font-weight:600}
 select,input[type="search"]{border-color:#c9ced5;border-radius:6px;min-height:40px}
 
-/* ---- Me situer : moins d'aplats ---- */
+/* ---- Me situer : moins d'aplats, contexte et repères repliés ---- */
+.me-how{color:var(--muted);margin:0 0 16px}
+.ctxd summary,.lookd summary{cursor:pointer;font-weight:600;font-size:.95rem;color:var(--muted)}
+.ctxd .ctx{margin-top:6px}
+.lookd{margin:-10px 0 4px}
+.lookd .lookfor{margin-top:10px}
+.msd>summary{cursor:pointer;list-style:none}.msd>summary::-webkit-details-marker{display:none}
+.msd>summary h3{display:inline}.msd>summary::before{content:"▸ ";color:var(--muted)}.msd[open]>summary::before{content:"▾ "}
+.themepick{margin-bottom:4px}
+.qtog{border:0!important;background:none!important;padding:4px 0;min-height:36px;text-decoration:underline;text-underline-offset:3px;color:var(--muted)}
+.qtog:hover{color:var(--ink)}
+.mine{padding:6px 10px}
+@media (max-width:860px){.me-where::after{font-size:inherit}.subnav.gsub.described button span{display:none}}
 .me-steps>div{background:none;border:1px solid var(--line);border-radius:6px}
 .me-n{background:var(--ink)}
 .lookfor div{background:none;border-left:2px solid var(--line);border-radius:0;padding:4px 14px}
@@ -80,7 +92,14 @@ select,input[type="search"]{border-color:#c9ced5;border-radius:6px;min-height:40
 @media (min-width:861px){.me-aside{top:84px}}
 @media (max-width:860px){.aff-mob{border-radius:8px 8px 0 0}}
 
-/* ---- Page Candidats : une liste ---- */
+/* ---- Page Candidats : hémicycle et carte en grand ---- */
+.cm-full{width:100%;margin-top:10px}
+.cm-nav .cm-arrow{min-height:40px}
+.hemi{margin-top:24px}
+.seat-n{font-family:var(--f-display)}
+.cface{border-width:2px;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.cflip{border-radius:6px;min-height:38px}
+/* ---- Liste de candidats (ancienne page, gardée pour d'autres usages) ---- */
 .clist2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px}
 .crow{display:grid;gap:2px;padding:16px 18px;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:var(--ink)}
 .crow:hover{border-color:var(--ink)}
@@ -104,18 +123,18 @@ select,input[type="search"]{border-color:#c9ced5;border-radius:6px;min-height:40
 .fmain h3{font-size:1.1rem;margin:22px 0 6px}
 .fmain .pgcard{border:0;padding:0;background:none}
 .fmain .pgcard>h3{font-size:1.45rem;margin:0 0 6px}
-.cgauges{padding:0;gap:0}
-.cg{grid-template-columns:120px minmax(0,1fr);gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}
-.cg-t{font-family:var(--f-body);font-size:1rem;font-weight:600}
-.cg-e{font-family:var(--f-body);font-size:.82rem}
-.cg-bar{height:4px;border:0;background:var(--line);margin:6px 0 4px}
-.cg-m{top:-5px;height:14px;background:#aab1ba}
-.cg-d{top:-6px;width:16px;height:16px;margin-left:-8px;background:var(--ink);border:2px solid #fff;box-shadow:none}
+.fmain .cgauges{padding:0;gap:0}
+.fmain .cg{grid-template-columns:120px minmax(0,1fr);gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.fmain .cg-t{font-family:var(--f-body);font-size:1rem;font-weight:600}
+.fmain .cg-e{font-family:var(--f-body);font-size:.82rem}
+.fmain .cg-bar{height:4px;border:0;background:var(--line);margin:6px 0 4px}
+.fmain .cg-m{top:-5px;height:14px;background:#aab1ba}
+.fmain .cg-d{top:-6px;width:16px;height:16px;margin-left:-8px;background:var(--ink);border:2px solid #fff;box-shadow:none}
 .flist{list-style:none;margin:0;padding:0}
 .flist li{padding:10px 0;border-bottom:1px solid var(--line)}
 .cth{display:block;font-family:var(--f-body);font-size:.85rem;color:var(--muted)}
 .fnav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:24px}
-@media (max-width:760px){.fgrid{grid-template-columns:1fr;gap:20px}.ftoc{position:static;display:flex;flex-wrap:wrap;gap:4px 10px}.ftoc a{border:0;padding:4px 0;text-decoration:underline}.cg{grid-template-columns:96px minmax(0,1fr)}}
+@media (max-width:760px){.fgrid{grid-template-columns:1fr;gap:20px}.ftoc{position:static;display:flex;flex-wrap:wrap;gap:4px 10px}.ftoc a{border:0;padding:4px 0;text-decoration:underline}.fmain .cg{grid-template-columns:96px minmax(0,1fr)}}
 
 /* ---- Accueil : le parcours ---- */
 #v-accueil{position:relative;display:block;background:#f3f3ef;color:var(--ink);overflow:hidden}
@@ -195,4 +214,11 @@ body.home .footlinks{margin-top:30px}
  .prr{grid-template-columns:96px minmax(0,1fr) 46px}
 }
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.hint i{animation:none}.sign b,.prr .t i{transition:none}}
+</style>
+<style>
+/* Votes : comparaison de deux partis sous les barres */
+.pbar[aria-expanded="true"]{background:var(--mid);outline:1px solid var(--ink)}
+.pcmp{margin-top:16px;scroll-margin-top:84px}
+.pcmp-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.pcmp .dcard{margin-top:8px}
 </style>
