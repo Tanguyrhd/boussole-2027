@@ -526,7 +526,7 @@ select,input[type="search"]{border-color:#c9ced5;border-radius:6px;min-height:40
 /* ---- Accueil : le parcours ---- */
 #v-accueil{position:relative;display:block;background:#f3f3ef;color:var(--ink);overflow:hidden}
 #route{position:absolute;inset:0;pointer-events:none;z-index:1}
-#trav{position:absolute;left:0;top:0;z-index:4;width:64px;height:64px;margin:-32px 0 0 -32px;pointer-events:none;will-change:transform}
+#trav{position:absolute;left:0;top:0;z-index:1;width:64px;height:64px;margin:-32px 0 0 -32px;pointer-events:none;will-change:transform}
 #v-accueil .pst{position:relative;min-height:calc(100vh - 64px);padding:90px max(24px,7vw);display:flex;align-items:center;font-size:1.06rem}
 #v-accueil .pst.dk{background:#23272d;color:#f3f3ef}
 #v-accueil .pst.dk .muted{color:#b3b8bf}
@@ -635,8 +635,6 @@ body.home .footlinks{margin-top:30px}
 .bio dd ul{margin:0;padding-left:1.1em}
 .bio-s{margin:12px 0 0}
 @media (max-width:560px){.bio-r{grid-template-columns:1fr;gap:2px}}
-.bm-act{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
-.bm-act .btn{flex:1 1 auto;text-align:center;box-sizing:border-box}
 /* Accueil : aperçus des étapes 3 et 4 */
 .pvprev{display:grid;gap:8px;margin:12px 0 16px}
 .pvp{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;border-top:1px solid currentColor;border-color:color-mix(in srgb,currentColor 18%,transparent);padding-top:8px;font-size:.95rem}
@@ -1733,7 +1731,6 @@ function openBio(c){BM=c;let m=document.getElementById("bmodal");
  if(!m){m=document.createElement("div");m.id="bmodal";m.className="cmodal-like";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");document.body.appendChild(m)}
  const i=CORD.indexOf(c),prev=CORD[(i+CORD.length-1)%CORD.length],next=CORD[(i+1)%CORD.length];
  m.innerHTML=`<div class="cm-back" data-bclose="1"></div><div class="cm-box bm-box"><button class="cm-x" data-bclose="1" aria-label="Fermer">×</button>${bioHTML(c)}
- <div class="bm-act"><button class="btn" data-bnext="${c}">Ce qu'il ou elle changerait →</button><a class="btn ghost" href="#fiche-${c}" data-fiche="${c}">Fiche complète</a></div>
  <div class="cm-nav"><button class="cm-arrow" data-bopen="${prev}" aria-label="Candidat précédent">‹ ${NAME[prev]}</button><button class="cm-arrow" data-bopen="${next}" aria-label="Candidat suivant">${NAME[next]} ›</button></div></div>`;
  m.hidden=false;document.body.classList.add("cm-on");const x=m.querySelector(".cm-x");if(x)x.focus()}
 function closeBio(){const m=document.getElementById("bmodal");if(m)m.hidden=true;document.body.classList.remove("cm-on");
@@ -1855,10 +1852,8 @@ addEventListener("scroll",()=>requestAnimationFrame(parcoursMove),{passive:true}
 addEventListener("resize",()=>requestAnimationFrame(parcoursBuild));
 document.addEventListener("click",e=>{
  const s=e.target.closest("[data-psel]");if(s){pSelect(s.dataset.psel);if(s.classList.contains("sign"))openBio(PSEL);return}
- const bn=e.target.closest("[data-bnext]");if(bn){closeBio();pSelect(bn.dataset.bnext);document.getElementById("p-change").scrollIntoView({behavior:"smooth"});return}
  const bo=e.target.closest("[data-bopen]");if(bo){pSelect(bo.dataset.bopen);openBio(PSEL);return}
  if(e.target.closest("[data-bclose]")){closeBio();return}
- if(BM&&e.target.closest("[data-fiche]"))closeBio();
  const pv=e.target.closest("[data-pvgo]");if(pv){PV.cand=pv.dataset.pvgo;PV.ch=pv.dataset.ch;PV.cmp=null;PV.more={};renderEP();show("votes");scrollTo(0,0);return}
  const q=e.target.closest("[data-pq]");if(q){const id=q.dataset.pq,v=+q.dataset.v;if(S.a[id]===v)delete S.a[id];else S.a[id]=v;save();
   q.parentNode.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",S.a[id]===+b.dataset.v));

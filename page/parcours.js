@@ -113,10 +113,8 @@ addEventListener("scroll",()=>requestAnimationFrame(parcoursMove),{passive:true}
 addEventListener("resize",()=>requestAnimationFrame(parcoursBuild));
 document.addEventListener("click",e=>{
  const s=e.target.closest("[data-psel]");if(s){pSelect(s.dataset.psel);if(s.classList.contains("sign"))openBio(PSEL);return}
- const bn=e.target.closest("[data-bnext]");if(bn){closeBio();pSelect(bn.dataset.bnext);document.getElementById("p-change").scrollIntoView({behavior:"smooth"});return}
  const bo=e.target.closest("[data-bopen]");if(bo){pSelect(bo.dataset.bopen);openBio(PSEL);return}
  if(e.target.closest("[data-bclose]")){closeBio();return}
- if(BM&&e.target.closest("[data-fiche]"))closeBio();
  const pv=e.target.closest("[data-pvgo]");if(pv){PV.cand=pv.dataset.pvgo;PV.ch=pv.dataset.ch;PV.cmp=null;PV.more={};renderEP();show("votes");scrollTo(0,0);return}
  const q=e.target.closest("[data-pq]");if(q){const id=q.dataset.pq,v=+q.dataset.v;if(S.a[id]===v)delete S.a[id];else S.a[id]=v;save();
   q.parentNode.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",S.a[id]===+b.dataset.v));

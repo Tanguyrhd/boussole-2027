@@ -140,7 +140,7 @@ select,input[type="search"]{border-color:#c9ced5;border-radius:6px;min-height:40
 /* ---- Accueil : le parcours ---- */
 #v-accueil{position:relative;display:block;background:#f3f3ef;color:var(--ink);overflow:hidden}
 #route{position:absolute;inset:0;pointer-events:none;z-index:1}
-#trav{position:absolute;left:0;top:0;z-index:4;width:64px;height:64px;margin:-32px 0 0 -32px;pointer-events:none;will-change:transform}
+#trav{position:absolute;left:0;top:0;z-index:1;width:64px;height:64px;margin:-32px 0 0 -32px;pointer-events:none;will-change:transform}
 #v-accueil .pst{position:relative;min-height:calc(100vh - 64px);padding:90px max(24px,7vw);display:flex;align-items:center;font-size:1.06rem}
 #v-accueil .pst.dk{background:#23272d;color:#f3f3ef}
 #v-accueil .pst.dk .muted{color:#b3b8bf}
@@ -249,8 +249,6 @@ body.home .footlinks{margin-top:30px}
 .bio dd ul{margin:0;padding-left:1.1em}
 .bio-s{margin:12px 0 0}
 @media (max-width:560px){.bio-r{grid-template-columns:1fr;gap:2px}}
-.bm-act{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
-.bm-act .btn{flex:1 1 auto;text-align:center;box-sizing:border-box}
 /* Accueil : aperçus des étapes 3 et 4 */
 .pvprev{display:grid;gap:8px;margin:12px 0 16px}
 .pvp{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;border-top:1px solid currentColor;border-color:color-mix(in srgb,currentColor 18%,transparent);padding-top:8px;font-size:.95rem}

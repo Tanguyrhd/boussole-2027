@@ -102,7 +102,6 @@ function openBio(c){BM=c;let m=document.getElementById("bmodal");
  if(!m){m=document.createElement("div");m.id="bmodal";m.className="cmodal-like";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");document.body.appendChild(m)}
  const i=CORD.indexOf(c),prev=CORD[(i+CORD.length-1)%CORD.length],next=CORD[(i+1)%CORD.length];
  m.innerHTML=`<div class="cm-back" data-bclose="1"></div><div class="cm-box bm-box"><button class="cm-x" data-bclose="1" aria-label="Fermer">×</button>${bioHTML(c)}
- <div class="bm-act"><button class="btn" data-bnext="${c}">Ce qu'il ou elle changerait →</button><a class="btn ghost" href="#fiche-${c}" data-fiche="${c}">Fiche complète</a></div>
  <div class="cm-nav"><button class="cm-arrow" data-bopen="${prev}" aria-label="Candidat précédent">‹ ${NAME[prev]}</button><button class="cm-arrow" data-bopen="${next}" aria-label="Candidat suivant">${NAME[next]} ›</button></div></div>`;
  m.hidden=false;document.body.classList.add("cm-on");const x=m.querySelector(".cm-x");if(x)x.focus()}
 function closeBio(){const m=document.getElementById("bmodal");if(m)m.hidden=true;document.body.classList.remove("cm-on");
