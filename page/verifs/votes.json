@@ -1,0 +1,14 @@
+[
+ {"src":"an","leg":16,"id":2717,"niveau":"grp","qui":"le_pen","pos":-1,"note":"RSA : groupe RN contre la loi plein emploi, 1re lecture"},
+ {"src":"an","leg":16,"id":2965,"niveau":"grp","qui":"le_pen","pos":-1,"note":"RSA : groupe RN contre la loi plein emploi, texte final"},
+ {"src":"ep","id":139040,"niveau":"perso","qui":"bardella","pos":1,"note":"DSA : Bardella pour en 1re lecture"},
+ {"src":"ep","id":146649,"niveau":"perso","qui":"bardella","pos":0,"note":"DSA : Bardella s'abstient au vote final"},
+ {"src":"ep","id":169362,"niveau":"deleg","qui":"melenchon","pos":1,"note":"Ukraine : eurodéputés LFI pour la résolution"},
+ {"src":"ep","id":154173,"niveau":"deleg","qui":"retailleau","pos":1,"note":"ETS2 : eurodéputés LR pour"},
+ {"src":"ep","id":164462,"niveau":"perso","qui":"bardella","pos":1,"note":"Écocide : Bardella pour la directive"},
+ {"src":"ep","id":164462,"niveau":"deleg","qui":"le_pen","pos":1,"note":"Écocide : eurodéputés RN pour la directive"},
+ {"src":"ep","id":144009,"niveau":"deleg","qui":"philippe","pos":1,"note":"2035 : eurodéputés Horizons pour"},
+ {"src":"ep","id":146888,"niveau":"perso","qui":"glucksmann","pos":1,"note":"Taxonomie : Glucksmann pour l'objection"},
+ {"src":"ep","id":162205,"niveau":"perso","qui":"glucksmann","pos":-1,"note":"Petits réacteurs : Glucksmann contre"},
+ {"src":"ep","id":168485,"niveau":"perso","qui":"glucksmann","pos":1,"note":"Net Zero Industry Act : Glucksmann pour"}
+]

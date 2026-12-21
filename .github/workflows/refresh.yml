@@ -31,6 +31,15 @@ jobs:
         id: check
         run: python3 scripts/check_data.py --summary "$RUNNER_TEMP/resume.md"
 
+      # Contenu rédigé à la main : structure, votes cités, nombres contre les extraits de source (bloquant),
+      # puis extraits toujours présents dans les sources et liens qui répondent (simples avertissements).
+      # Un échec n'empêche pas la PR de données, mais fait échouer l'exécution (e-mail de GitHub).
+      - name: Contrôler le contenu rédigé à la main
+        id: content
+        if: always()
+        continue-on-error: true
+        run: python3 scripts/check_content.py --summary "$RUNNER_TEMP/resume.md"
+
       - name: Afficher le résumé dans l'exécution
         if: always()
         run: cat "$RUNNER_TEMP/resume.md" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
@@ -54,3 +63,9 @@ jobs:
           else
             gh pr create --base main --head "$BRANCH" --title "$TITLE" --body-file "$RUNNER_TEMP/body.md"
           fi
+
+      - name: Signaler un problème de contenu
+        if: steps.content.outcome == 'failure'
+        run: |
+          echo "::error::Le contrôle du contenu a échoué : voir « Contenu : contrôles en échec » dans le résumé."
+          exit 1
