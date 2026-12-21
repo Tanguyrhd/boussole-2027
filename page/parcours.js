@@ -35,7 +35,7 @@ function pJusticePrev(){if(!PSEL)return pNone();const c=PSEL;
  ${parts.length?`<p class="muted">Dont ${parts.map(([st,n])=>`${n} ${STLAB[st]}`).join(", ")}.</p>`:`<p class="muted">Aucune affaire où il ou elle est mis en cause dans la base Poligraph.</p>`}
  <p class="muted">Une procédure en cours n'est pas une culpabilité : la présomption d'innocence s'applique.</p>
  <p class="pgo"><button class="go" data-cgo="justice" data-c="${c}">Voir ses affaires →</button><button class="go" data-cgo="factchecks" data-c="${c}">Voir ses fact-checks →</button></p>`}
-function pQuestions(){return PQ.map(id=>Q.find(q=>q.qid===id)).filter(Boolean).map(q=>`<div class="pq rv"><small class="muted">${THNAME[q.theme]||""}</small><h3>${esc(q.text)}</h3>
+function pQuestions(){return PQ.map(id=>Q.find(q=>q.qid===id)).filter(Boolean).map(q=>`<div class="pq rv"><small class="muted">${THNAME[q.theme]||""}</small><h3>${esc(q.text)}</h3>${q.context?`<details class="ctxd pctx"><summary>Comprendre la question</summary><p class="ctx">${esc(q.context)}</p><p class="src">Explication : MonVote2027.</p></details>`:""}
  <div class="pqa" role="group" aria-label="Ton avis">${[-2,-1,0,1,2].map(v=>`<button type="button" data-pq="${q.qid}" data-v="${v}" aria-pressed="${S.a[q.qid]===v}">${["Tout à fait contre","Plutôt contre","Neutre","Plutôt pour","Tout à fait pour"][v+2]}</button>`).join("")}</div></div>`).join("")}
 function pResult(){const n=nAnswered();
  if(!n)return `<p class="muted">Réponds aux questions de l'étape 5 pour voir de qui tu es proche.</p>`;

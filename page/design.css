@@ -257,4 +257,7 @@ body.home .footlinks{margin-top:30px}
 .pjprev{display:flex;flex-wrap:wrap;gap:24px;margin:12px 0}
 .pjn{display:flex;flex-direction:column;max-width:220px}
 .pjn b{font-size:2.2rem;line-height:1}
+.pctx{margin:-4px 0 12px}
+.pctx .ctx{font-size:.95rem}
+.pctx .src{margin:4px 0 0}
 </style>
