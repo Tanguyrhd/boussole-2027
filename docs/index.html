@@ -469,7 +469,19 @@ nav.tabs button[aria-selected="true"]{color:var(--ink);border:0;box-shadow:inset
 .linkbtn{text-decoration:underline;text-underline-offset:3px;font-weight:600}
 select,input[type="search"]{border-color:#c9ced5;border-radius:6px;min-height:40px}
 
-/* ---- Me situer : moins d'aplats ---- */
+/* ---- Me situer : moins d'aplats, contexte et repères repliés ---- */
+.me-how{color:var(--muted);margin:0 0 16px}
+.ctxd summary,.lookd summary{cursor:pointer;font-weight:600;font-size:.95rem;color:var(--muted)}
+.ctxd .ctx{margin-top:6px}
+.lookd{margin:-10px 0 4px}
+.lookd .lookfor{margin-top:10px}
+.msd>summary{cursor:pointer;list-style:none}.msd>summary::-webkit-details-marker{display:none}
+.msd>summary h3{display:inline}.msd>summary::before{content:"▸ ";color:var(--muted)}.msd[open]>summary::before{content:"▾ "}
+.themepick{margin-bottom:4px}
+.qtog{border:0!important;background:none!important;padding:4px 0;min-height:36px;text-decoration:underline;text-underline-offset:3px;color:var(--muted)}
+.qtog:hover{color:var(--ink)}
+.mine{padding:6px 10px}
+@media (max-width:860px){.me-where::after{font-size:inherit}.subnav.gsub.described button span{display:none}}
 .me-steps>div{background:none;border:1px solid var(--line);border-radius:6px}
 .me-n{background:var(--ink)}
 .lookfor div{background:none;border-left:2px solid var(--line);border-radius:0;padding:4px 14px}
@@ -780,11 +792,11 @@ function srcHTML(q,c){
 }
 /* Les positions des candidats sont repliées par défaut, avant comme après la réponse,
    pour ne pas influencer. Un bouton les affiche ou les replie, question par question (non mémorisé). */
-const peek=new Set();
+const peek=new Set(), openD=new Set(); /* openD : blocs dépliés, gardés ouverts quand la page se redessine */
 function qHTML(q){
  const mine=S.a[q.qid], shown=peek.has(q.qid);
  const mineH=`<div class="mine"><span class="lbl">Ton avis</span><div class="vote">${[-2,-1,0,1,2].map(v=>`<button data-q="${q.qid}" data-v="${v}" aria-pressed="${mine===v}">${LAB[v+2]}</button>`).join("")}</div></div>`;
- const head=`<div class="q"><h4><span class="mono">Q${q.n}</span> ${esc(q.text)}</h4>${q.context?`<p class="ctx">${esc(q.context)}</p>`:""}${mineH}`;
+ const head=`<div class="q"><h4>${esc(q.text)}</h4>${q.context?`<details class="ctxd" data-dk="ctx-${q.qid}"${openD.has("ctx-"+q.qid)?" open":""}><summary>Comprendre la question</summary><p class="ctx">${esc(q.context)}</p></details>`:""}${mineH}`;
  const tog=`<p class="qhide"><button class="qtog" data-peek="${q.qid}" aria-expanded="${shown}">${shown?"Masquer les positions des candidats ▴":mine===undefined?"Voir les positions des candidats sans répondre ▾":"Voir les positions des candidats ▾"}</button></p>`;
  if(!shown)return head+tog+`</div>`;
  const cols=[-2,-1,0,1,2].map(v=>`<div class="col c${v}${mine===v?" me":""}"><div class="lab">${LAB[v+2]}</div>${mine===v?'<span class="meTag">Toi</span>':""}${C.filter(c=>q.pos[c[0]]===v).map(c=>{const voted=(q.src[c[0]]||[]).some(s=>s.type.startsWith("Vote"));return `<button class="cand${voted?" voted":""}" data-src="${q.qid}|${c[0]}" aria-pressed="${openSrc===q.qid+"|"+c[0]}" title="${voted?"Position appuyée sur un vote":"Voir les sources"}">${c[1]}${voted?'<span class="vmark">vote</span>':""}</button>`}).join("")}</div>`).join("");
@@ -793,18 +805,17 @@ function qHTML(q){
  return head+tog+`<div class="scale">${cols}</div>${missing.length?`<p class="src">Sans position : ${missing.join(", ")}</p>`:""}${os}</div>`;
 }
 function renderThemes(){
- const th=THEMES.find(t=>t.id===curTheme), w=S.w[th.id]??2, qs=Q.filter(q=>q.theme===th.id);
+ const th=THEMES.find(t=>t.id===curTheme), qs=Q.filter(q=>q.theme===th.id);
  const chip=t=>`<button class="chip" data-th="${t.id}" aria-pressed="${t.id===curTheme}">${t.name}</button>`;
- let h=`<div class="me-steps"><div><span class="me-n">1</span><span>Choisis un thème</span></div><div><span class="me-n">2</span><span>Pour chaque question, clique sur <b>ton avis</b>, de « tout à fait contre » à « tout à fait pour »</span></div><div><span class="me-n">3</span><span>Ton classement des candidats se met à jour <span class="me-where">à droite</span></span></div></div><div class="me-grid"><div class="me-main"><div class="themepick"><div class="chips" role="group" aria-label="Thèmes principaux">${THEMES.filter(t=>!t.extra).map(chip).join("")}</div><div class="chipgrp"><span class="grplab">Autres thèmes</span><div class="chips" role="group" aria-label="Autres thèmes">${THEMES.filter(t=>t.extra).map(chip).join("")}</div></div></div>
- <div class="block"><h2>${th.name}</h2>
- <div class="weight"><label for="w-${th.id}" class="mono">Poids de ce thème dans mon classement</label><input id="w-${th.id}" type="range" min="0" max="3" step="1" value="${w}" data-w="${th.id}"><span class="mono" id="wl">${["Aucune","Faible","Moyenne","Forte"][w]}</span></div></div>
- <div class="block"><h3>Ce qu'il faut regarder sur ce thème</h3><div class="lookfor">${th.look.map(l=>`<div><b>${l[0]}</b><span>${l[1]}</span></div>`).join("")}</div></div>
+ let h=`<p class="me-how">Choisis un thème, puis donne ton avis sur chaque question. Ton classement des candidats se met à jour <span class="me-where">à droite</span>.</p><div class="me-grid"><div class="me-main"><div class="themepick"><div class="chips" role="group" aria-label="Thèmes principaux">${THEMES.filter(t=>!t.extra).map(chip).join("")}</div><div class="chipgrp"><span class="grplab">Autres thèmes</span><div class="chips" role="group" aria-label="Autres thèmes">${THEMES.filter(t=>t.extra).map(chip).join("")}</div></div></div>
+ <div class="block"><h2>${th.name}</h2></div>
+ <details class="lookd" data-dk="look"${openD.has("look")?" open":""}><summary>Ce qu'il faut regarder sur ce thème</summary><div class="lookfor">${th.look.map(l=>`<div><b>${l[0]}</b><span>${l[1]}</span></div>`).join("")}</div></details>
  <div class="block"><h3>${qs.length} question${qs.length>1?"s":""} qui séparent les candidats</h3>
- <div class="legend"><span>Donne ton avis d'abord. Les positions des candidats (source : MonVote2027) restent repliées : ouvre-les avec le bouton sous chaque question. Elles vont de −− (tout à fait contre) à ++ (tout à fait pour). Clique sur un nom pour voir ses sources. Marque <span class="vmark">vote</span> : la position s'appuie sur un vote au Parlement (clique pour voir lequel).</span></div>
+ <p class="src">Les positions des candidats (MonVote2027) restent repliées pour ne pas t'influencer : ouvre-les sous chaque question. La marque <span class="vmark">vote</span> signale une position appuyée sur un vote au Parlement.</p>
  ${qs.map(qHTML).join("")}</div>`;
  if(th.gap)h+=`<p class="note">${th.gap}</p>`;
- if(th.ms.length)h+=`<div class="block"><h3>Mesures phares sourcées</h3><div class="measures">${th.ms.map(m=>`<div class="m"><div class="who">${NAME[m[0]]}</div><div class="what">${m[1]}${m[4]==="old"?'<span class="tag old">source 2022-2024</span>':""}<div class="src"><a href="${m[3]}" target="_blank" rel="noopener">${m[2]}</a></div></div></div>`).join("")}</div>
- <p class="src">Absent de la liste = aucune mesure trouvée dans les sources lues, pas forcément absence de proposition.</p></div>`;
+ if(th.ms.length)h+=`<details class="block msd" data-dk="ms"${openD.has("ms")?" open":""}><summary><h3>Mesures phares sourcées (${th.ms.length})</h3></summary><div class="measures">${th.ms.map(m=>`<div class="m"><div class="who">${NAME[m[0]]}</div><div class="what">${m[1]}${m[4]==="old"?'<span class="tag old">source 2022-2024</span>':""}<div class="src"><a href="${m[3]}" target="_blank" rel="noopener">${m[2]}</a></div></div></div>`).join("")}</div>
+ <p class="src">Absent de la liste = aucune mesure trouvée dans les sources lues, pas forcément absence de proposition.</p></details>`;
  h+=`</div><aside class="me-aside" id="aff-box"></aside></div>`;
  document.getElementById("v-themes").innerHTML=h;
  renderAff();
@@ -813,7 +824,7 @@ function renderThemes(){
 /* Mon affinité : bloc en tête de « Comparer > Thème par thème », recalculé à chaque réponse. */
 let affOpen=false, affMob=false;
 /* Score d'affinité : même calcul partout (Me situer, arrivée du parcours). Renvoie [[ligne de C, score 0-1 ou null], …] du plus proche au plus éloigné. */
-function affinity(){const res=C.map(c=>{let num=0,den=0;Q.forEach(q=>{const u=S.a[q.qid],w=S.w[q.theme]??2,p=q.pos[c[0]];if(u===undefined||w===0||p==null)return;num+=w*(4-Math.abs(u-p));den+=w*4});return [c,den?num/den:null]});
+function affinity(){const res=C.map(c=>{let num=0,den=0;Q.forEach(q=>{const u=S.a[q.qid],p=q.pos[c[0]];if(u===undefined||p==null)return;num+=4-Math.abs(u-p);den+=4});return [c,den?num/den:null]});
  return res.sort((a,b)=>(b[1]??-1)-(a[1]??-1))}
 const nAnswered=()=>Object.keys(S.a).filter(k=>Q.some(q=>q.qid===k)).length;
 function renderAff(){
@@ -827,7 +838,7 @@ function renderAff(){
  else h+=`<div class="aff-bars">${res.map(([c,s],i)=>`<div class="abar"><span class="an">${c[1]}</span><span class="v">${pct(s)}</span><span class="track"><span class="fill" style="width:${s===null?0:Math.round(s*100)}%"></span></span></div>`).join("")}</div>
  ${n<10?`<p class="src">Avec ${n} réponse${n>1?"s":""}, ce classement change encore beaucoup : réponds à une dizaine de questions au moins.</p>`:""}`;
  h+=`<details id="aff-det"${affOpen?" open":""}><summary class="src">Comment c'est calculé · sauvegarder</summary>
- <p class="src">Pour chaque question, plus ton avis est proche de celui du candidat, plus il marque de points. Chaque thème compte selon le poids que tu lui donnes.</p>
+ <p class="src">Pour chaque question, plus ton avis est proche de celui du candidat, plus il marque de points. Toutes les questions comptent autant.</p>
  <p class="src"><b>Ce score ne dit pas pour qui voter</b> : il ignore le réalisme, le financement, les votes passés et la probité.</p>
  <p class="src">Tes réponses restent dans ce navigateur. Pour les retrouver ailleurs, copie ce texte et colle-le sur l'autre appareil.</p>
  <textarea id="exp" aria-label="Export">${esc(JSON.stringify(S))}</textarea>
@@ -1138,8 +1149,8 @@ function renderMethode(){
  </tbody></table></div>
  <p class="src">Données téléchargées le ${esc(fetched||"?")}, page construite le ${esc(META.built_at||"?")}.</p></div>
  <div class="card"><h3>Comment le score d'affinité est calculé</h3>
- <p>Pour chaque question où tu as répondu et où le candidat a une position, l'écart entre vous va de 0 (même position) à 4 (de −− à ++). La question rapporte <span class="mono">4 − écart</span> points sur 4, multipliés par le poids que tu as donné à son thème (0 à 3, « Moyenne » = 2 par défaut).</p>
- <p class="mono">score = Σ poids × (4 − |toi − candidat|) ÷ Σ poids × 4</p>
+ <p>Pour chaque question où tu as répondu et où le candidat a une position, l'écart entre vous va de 0 (même position) à 4 (de −− à ++). La question rapporte <span class="mono">4 − écart</span> points sur 4 ; toutes les questions comptent autant.</p>
+ <p class="mono">score = Σ (4 − |toi − candidat|) ÷ (4 × nombre de questions)</p>
  <p>Un score de 100 % veut dire que vous avez la même position partout ; 50 %, un écart moyen de deux crans. Un candidat sans position sur une question n'est ni récompensé ni pénalisé : la question est simplement ignorée pour lui.</p></div>
  <div class="card"><h3>Limites connues</h3>
  <ul class="lim">
@@ -1206,8 +1217,7 @@ document.addEventListener("click",e=>{
  if(e.target.id==="rst"){S={a:{},w:{}};save();renderThemes();return}
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape")pop.hidden=true});
-document.addEventListener("toggle",e=>{const d=e.target;if(d.id==="aff-det"){affOpen=d.open;return}if(d.classList&&d.classList.contains("dcard")){if(d.open){DU.open=d.dataset.dth;document.querySelectorAll(".dcard[open]").forEach(o=>{if(o!==d)o.open=false})}else if(DU.open===d.dataset.dth)DU.open=null}},true);
-document.addEventListener("input",e=>{if(e.target.dataset.w){const v=+e.target.value;S.w[e.target.dataset.w]=v;save();document.getElementById("wl").textContent=["Aucune","Faible","Moyenne","Forte"][v];renderAff()}});
+document.addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.dk){d.open?openD.add(d.dataset.dk):openD.delete(d.dataset.dk);return}if(d.id==="aff-det"){affOpen=d.open;return}if(d.classList&&d.classList.contains("dcard")){if(d.open){DU.open=d.dataset.dth;document.querySelectorAll(".dcard[open]").forEach(o=>{if(o!==d)o.open=false})}else if(DU.open===d.dataset.dth)DU.open=null}},true);
 document.addEventListener("change",e=>{const id=e.target.id,v=e.target.value;
  if(id.startsWith("ff-")){FF[id.slice(3)]=v;renderFC()}
  if(id.startsWith("pv-")&&id!=="pv-q"){PV[id.slice(3)]=v;PV.n=20;renderEP()}
