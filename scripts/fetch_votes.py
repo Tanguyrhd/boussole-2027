@@ -4,7 +4,7 @@ import json, sys, time, urllib.request
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "raw/poligraph/votes"; OUT.mkdir(parents=True, exist_ok=True)
-SLUGS = sys.argv[1:] or ["marine-le-pen", "gabriel-attal", "francois-ruffin", "fabien-roussel", "bruno-retailleau"]
+SLUGS = sys.argv[1:] or ["marine-le-pen", "gabriel-attal", "fabien-roussel", "bruno-retailleau"]
 UA = {"User-Agent": "boussole-2027 (github.com/Tanguyrhd/boussole-2027)"}
 def get(url):
     for i in range(5):

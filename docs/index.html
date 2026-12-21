@@ -336,6 +336,18 @@ table.mx td.mx-self{background:var(--mid);color:var(--muted)}
 @keyframes cmIn{from{transform:scale(.85) translateY(20px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.cm-box{animation:none}.seat{transition:none}}
 body.cm-on{overflow:hidden}
+/* Programmes */
+.pgpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:0 0 16px}
+.pgc{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.pgc .tag{margin-left:0}
+.pgc[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.pgc:focus-visible{outline:2px solid var(--accent)}
+.pgn{color:var(--muted);font-size:.75rem}
+.pgcard h3 .fam{margin-left:6px}
+.pgth{margin-top:14px}
+.pgth h4{font-size:1rem;margin-bottom:4px}
+.pgth ul{margin:0;padding-left:20px}
+.pgth li{margin:4px 0}
 </style>
 </head>
 <body>
@@ -344,13 +356,14 @@ body.cm-on{overflow:hidden}
 <header class="top">
   <div>
     <h1>Boussole 2027</h1>
-    <p class="lede">Les 10 candidats en tête des sondages, comparés sur 100 questions. Tu te positionnes, tu pondères les thèmes, et la page calcule où tu te situes. Clique sur un candidat pour voir les sources de sa position. Les mots soulignés en pointillé s'expliquent au clic.</p>
+    <p class="lede">10 candidats déclarés, choisis d'après les sondages, comparés sur 100 questions. Tu te positionnes, tu pondères les thèmes, et la page calcule où tu te situes. Clique sur un candidat pour voir les sources de sa position. Les mots soulignés en pointillé s'expliquent au clic.</p>
   </div>
   <div class="stamp" id="stamp">1er tour : 18 avril 2027<br>2nd tour : 2 mai 2027</div>
 </header>
 
 <nav class="tabs" role="tablist">
   <button role="tab" data-v="cartes" aria-selected="true">Cartes</button>
+  <button role="tab" data-v="programmes" aria-selected="false">Programmes</button>
   <button role="tab" data-v="themes" aria-selected="false">Thèmes</button>
   <button role="tab" data-v="affinite" aria-selected="false">Mon affinité</button>
   <button role="tab" data-v="duel" aria-selected="false">Face à face</button>
@@ -362,6 +375,7 @@ body.cm-on{overflow:hidden}
 </nav>
 
 <section class="view" id="v-cartes"><p class="loading">Chargement des données…</p></section>
+<section class="view" id="v-programmes" hidden></section>
 <section class="view" id="v-themes" hidden></section>
 <section class="view" id="v-affinite" hidden></section>
 <section class="view" id="v-duel" hidden></section>
@@ -412,17 +426,19 @@ const GLO={
  sru:["Loi SRU","Impose aux communes d'une certaine taille d'avoir un pourcentage minimum de logements sociaux (20 à 25 %).","Renforcer la loi SRU, c'est contraindre les communes qui construisent peu de logement social."],
  chiffrage:["Chiffrage indépendant","Estimation du coût d'un programme par un organisme extérieur au candidat (Institut Montaigne, OFCE, Fondation iFRAP…).","Chaque organisme a ses hypothèses et sa sensibilité. Compare l'écart entre le chiffre du candidat et plusieurs estimations, pas une seule."],
  inelig:["Inéligibilité","Peine qui interdit de se présenter à une élection pendant une durée fixée. Avec « exécution provisoire », elle s'applique tout de suite, même en cas d'appel.","Le Pen avait été condamnée à 5 ans avec exécution provisoire en 1re instance ; l'appel a réduit la peine, ce qui lui permet d'être candidate."],
+ temass:["Témoin assisté","Statut intermédiaire entre simple témoin et mis en examen : la personne est visée par une plainte ou des indices, mais le juge n'estime pas réunis des indices graves ou concordants pour la mettre en examen. Elle a un avocat et accès au dossier.","Ce n'est ni une mise en cause formelle ni une mise hors de cause : la procédure continue."],
  diff:["Plainte en diffamation","Procédure contre une publication accusée de porter atteinte à l'honneur par des faits faux. Le média peut se défendre en prouvant la vérité des faits ou sa bonne foi.","Une plainte n'établit rien en soi. C'est son issue qui dira qui a raison."],
  conscons:["Conseil constitutionnel","Vérifie que les lois respectent la Constitution. Il peut censurer une mesure jugée confiscatoire, contraire à l'égalité, etc.","Une promesse peut être votée puis annulée. Vérifie si elle a des chances de passer ce filtre."]
 };
 function T(k,txt){return `<button class="term" data-k="${k}">${txt}</button>`}
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const C=[["le_pen","Le Pen","RN"],["melenchon","Mélenchon","LFI"],["glucksmann","Glucksmann","Place publique"],["philippe","Philippe","Horizons"],["attal","Attal","Renaissance"],["retailleau","Retailleau","LR"],["zemmour","Zemmour","Reconquête"],["tondelier","Tondelier","Écologistes"],["roussel","Roussel","PCF"],["ruffin","Ruffin","Debout !"]];
+const C=[["le_pen","Le Pen","RN"],["melenchon","Mélenchon","LFI"],["glucksmann","Glucksmann","Place publique"],["philippe","Philippe","Horizons"],["attal","Attal","Renaissance"],["retailleau","Retailleau","LR"],["zemmour","Zemmour","Reconquête"],["roussel","Roussel","PCF"],["lisnard","Lisnard","Nouvelle Énergie"],["devillepin","Villepin","La France humaniste"]];
 const NAME=Object.fromEntries(C.map(c=>[c[0],c[1]]));NAME.bardella="Bardella";
-const PGSLUG={le_pen:"marine-le-pen",melenchon:"jean-luc-melenchon",glucksmann:"raphael-glucksmann",philippe:"edouard-philippe",attal:"gabriel-attal",retailleau:"bruno-retailleau",zemmour:"eric-zemmour",tondelier:"marine-tondelier",roussel:"fabien-roussel",ruffin:"francois-ruffin",bardella:"jordan-bardella"};
+const PGSLUG={le_pen:"marine-le-pen",melenchon:"jean-luc-melenchon",glucksmann:"raphael-glucksmann",philippe:"edouard-philippe",attal:"gabriel-attal",retailleau:"bruno-retailleau",zemmour:"eric-zemmour",roussel:"fabien-roussel",lisnard:"david-lisnard",devillepin:"dominique-de-villepin",bardella:"jordan-bardella"};
 const LAB=["−−","−","0","+","++"], POSCLS={"-2":"m2","-1":"m1","0":"p0","1":"p1","2":"p2"};
 const PG="https://poligraph.fr/elections/presidentielle-2027/themes/";
 const PGL=PG+"logement-urbanisme", PGA=PG+"agriculture-alimentation";
+const FH="https://lafrancehumaniste.fr/programme/reussir-a-nouveau/", NE="https://nouvelle-energie-media-prod.s3.fr-par.scw.cloud/media/legacy/2026/";
 const PL="https://place-publique.eu/document/3Ari5O0s5O1L4iK1uyUhI0/pp-acte-un.pdf", AEC="https://web.archive.org/web/20260829200732/https://melenchon2027.fr/programme2025/livre/", RN22="https://rassemblementnational.fr/22-mesures", ECO="https://lesecologistes.fr/document/3N4JsAEmq6vsx42IITGNZa/vdef-programme-1.pdf";
 
 /* Thèmes : 9 choisis + 3 « autres ». look = grille d'analyse propre au thème ; ms = mesures sourcées (curées à la main). */
@@ -436,9 +452,7 @@ const THEMES=[
  ["attal","Supprimer le plafond légal d'heures supplémentaires (220 h/an par défaut).","attalpresident.fr (2026)","https://attalpresident.fr/programme/travail-salaires"],
  ["retailleau","Seuil annuel de travail porté à 1 623 h (au lieu de 1 607 h), soit deux jours de plus, rémunérés.","LR, « Le travail gagnant » (2026)","https://republicains.fr/wp-content/uploads/2026/01/51705_LesRepublicains_Brochures_A5-40P_DEF.pdf"],
  ["zemmour","Réduire de 20 % la contribution française au budget de l'UE.","Reconquête, européennes 2024","https://assets.ericzemmour.fr/document/Programme%20Reconqu%C3%AAte%20Europ%C3%A9ennes%202024.pdf","old"],
- ["tondelier","Salaire minimum à 2 000 € bruts dès 2027.","Les Écologistes, programme juillet 2026",ECO+"#page=55"],
- ["roussel","Bloquer le prix des carburants à 1,60 €/L.","Tract PCF (2026)","https://assets.nationbuilder.com/pcf/pages/44150/attachments/original/1789976419/tract_carburant.pdf"],
- ["ruffin","Indexer les salaires sur l'inflation, comme jusqu'en 1982.","nouspresident.fr (2026)","https://nouspresident.fr/statut-travailleurs-essentiels/"]]},
+ ["roussel","Bloquer le prix des carburants à 1,60 €/L.","Tract PCF (2026)","https://assets.nationbuilder.com/pcf/pages/44150/attachments/original/1789976419/tract_carburant.pdf"]]},
 {id:"logement",name:"Logement",look:[["Combien et où ?","Nombre de logements, zones tendues ou non, délai réaliste."],["Qui finance ?","État, bailleurs sociaux, communes, investisseurs privés."],["Effet sur les prix","Loyers, prix d'achat, coût du foncier."],["Qui y gagne ?","Locataires, primo-accédants, propriétaires, bailleurs."]],
  ms:[["le_pen","Priorité fondée sur la nationalité pour l'accès au logement social ; abroger les interdictions liées au DPE ; remplacer MaPrimeRénov' par un dispositif « 100 % Rénov ».","Poligraph, programmes RN (2024-2025)",PGL],
  ["melenchon","Construire 200 000 logements publics par an pendant 5 ans ; encadrer les loyers partout, à la baisse dans les grandes villes ; renforcer la "+T("sru","loi SRU")+" (30 %) ; limiter à 5 les logements transmissibles par héritage.","Poligraph, L'Avenir en commun (2025)",PGL],
@@ -446,23 +460,22 @@ const THEMES=[
  ["philippe","Prêt à taux zéro à chaque naissance pour aider les familles qui s'agrandissent à déménager.","Poligraph, propositions de candidature (juillet 2026)",PGL],
  ["attal","Jusqu'à 500 000 logements supplémentaires par surélévation ; priorité de logement social pour les métiers en tension.","Poligraph, programme Renaissance (2025)",PGL],
  ["retailleau","Revenir à 450 000 logements par an ; abroger le Zéro artificialisation nette (ZAN) ; supprimer les interdictions de louer fondées sur le DPE ; logement social réservé aux ménages des 5 premiers déciles.","Poligraph, programme LR (mai 2026)",PGL],
- ["tondelier","500 000 rénovations performantes par an ; généraliser et pérenniser l'encadrement des loyers ; MaPrimeRénov' portée à 5 Md€ en 2027.","Poligraph, Les Écologistes (2026)",PGL],
- ["ruffin","Garantir un logement abordable et proche du travail pour les travailleurs essentiels ; réorienter le « 1 % logement » vers eux.","Poligraph, propositions de candidature (avril 2026)",PGL]],
- gap:"Zemmour et Roussel n'ont aucune mesure logement publiée sur Poligraph. Les listes ci-dessus sont partielles : Poligraph en recense 49 pour Retailleau et 24 pour Mélenchon, mais ses pages de mesures ne sont pas accessibles automatiquement."},
+ ["devillepin","Monter en charge jusqu'à 500 000 logements par an ; créer une Banque publique du logement et une Garantie locative universelle.","La France humaniste, « Réussir à nouveau » (nov. 2026)",FH+"chapitre-12.html#proposition-110"]],
+ gap:"Zemmour et Roussel n'ont aucune mesure logement publiée sur Poligraph, et nous n'en avons pas trouvé pour Lisnard. Les listes ci-dessus sont partielles : Poligraph en recense 49 pour Retailleau et 24 pour Mélenchon, mais ses pages de mesures ne sont pas accessibles automatiquement."},
 {id:"sante",name:"Santé",look:[["Accès","Déserts médicaux, délais, distance aux urgences."],["Financement","Sécu, mutuelles, "+T("ondam","ONDAM")+", hôpital public vs privé."],["Soignants","Où les trouver, en combien de temps ? On ne forme pas un médecin en 5 ans."],["Prévention","Part du curatif vs prévention et santé-environnement."]],
  ms:[["le_pen","Plan d'urgence santé de 20 Md€ ; arrêter les fermetures de lits et de maternités.","RN, 22 mesures",RN22,"old"],
  ["melenchon",T("secu100","« 100 % Sécu »")+" ; urgences, maternité ou EHPAD public à moins de 30 minutes de chaque Français.","L'Avenir en commun 2025",AEC+"chapitre15/s2/"],
  ["glucksmann","Sortir de la "+T("t2a","tarification à l'acte")+" à l'hôpital, lutter contre la financiarisation ; plan de prévention hors ONDAM.","Place publique, Acte I (2026)",PL],
  ["philippe","Stabiliser les dépenses de santé en misant sur la prévention et la technologie plutôt que sur la hausse des moyens.","edouardphilippe.fr (2026)","https://www.edouardphilippe.fr/priorites/pour-une-france-plus-prospere"],
  ["zemmour","Recruter 1 000 médecins salariés par l'État dans les déserts médicaux.","Programme 2022","https://assets.nationbuilder.com/themes/61c071ce4764e8b1483d1a8c/attachments/original/1648220408/programme_eric_zemmour_presidentielle_2022.pdf?1648220408","old"],
- ["tondelier","Interdire les "+T("pfas","PFAS")+" et perturbateurs endocriniens ; 2 000 centres de santé d'ici 2030.","Les Écologistes, juillet 2026",ECO+"#page=114"],
- ["roussel","Aller vers le 100 % Sécurité sociale ; pôle public du médicament.","Lettre aux soignants (2026)","https://assets.nationbuilder.com/pcf/pages/44149/attachments/original/1789976358/lettre_aux_soignants.pdf"]],
- gap:"Attal, Retailleau et Ruffin : aucune mesure santé trouvée dans les sources lues."},
+ ["roussel","Aller vers le 100 % Sécurité sociale ; pôle public du médicament.","Lettre aux soignants (2026)","https://assets.nationbuilder.com/pcf/pages/44149/attachments/original/1789976358/lettre_aux_soignants.pdf"],
+ ["lisnard","Doubler le nombre d'étudiants formés d'ici 2030 ; faciliter l'exercice supervisé dès la 5e année pour lutter contre les déserts médicaux.","Nouvelle Énergie, livret Santé (2026)",NE+"05/Livret-Sante-Nouvelle-Energie.pdf"],
+ ["devillepin","Plafonner le reste à charge annuel des assurés selon leur revenu.","La France humaniste, « Réussir à nouveau » (nov. 2026)",FH+"chapitre-13.html#proposition-126"]],
+ gap:"Attal et Retailleau : aucune mesure santé trouvée dans les sources lues."},
 {id:"retraites",name:"Retraites",look:[["Âge et durée","Qui part quand, avec combien d'annuités ?"],["Équilibre financier","Comment le système reste payé : cotisations, impôts, déficit ?"],["Les jeunes","Effet sur la pension future des actifs d'aujourd'hui."],["Modèle",T("repart","Répartition")+" ou part de "+T("capi","capitalisation")+"."]],
  ms:[["le_pen","Retraite à 60 ans pour ceux qui ont commencé avant 20 ans, avec 40 annuités.","RN, 22 mesures",RN22,"old"],
  ["melenchon","Abroger les 64 ans ; retraite à 60 ans à taux plein avec 40 annuités.","L'Avenir en commun 2025",AEC+"chapitre8/s8/"],
- ["glucksmann","Abroger la réforme de 2023.","Place publique, Acte I (2026)",PL],
- ["tondelier","Abroger les 64 ans, revenir à 62 ans et viser 60 ans.","Les Écologistes, juillet 2026",ECO+"#page=116"]]},
+ ["glucksmann","Abroger la réforme de 2023.","Place publique, Acte I (2026)",PL]]},
 {id:"solidarite",name:"Solidarité & protection sociale",look:[["Montant et ciblage","Qui reçoit quoi, à partir de quel seuil ?"],["Conditions","Activité, nationalité, durée de résidence."],["Non-recours","Une part des ayants droit ne demande pas l'aide. La mesure le corrige-t-elle ?"],["Incitation au travail","Gagne-t-on toujours plus en reprenant un emploi ?"]],
  ms:[["retailleau","« RIA socle » de 300 € par mois pour un adulte de moins de 65 ans sans activité ni revenu, en situation régulière.","LR, « Le travail gagnant » (2026)","https://republicains.fr/wp-content/uploads/2026/01/51705_LesRepublicains_Brochures_A5-40P_DEF.pdf"]]},
 {id:"energie",name:"Énergie & environnement",look:[["Émissions","Combien de CO₂ évité, et d'ici quand ?"],["Coût et facture","Pour l'État et pour les ménages."],["Délai réel","Un "+T("epr2","EPR2")+" ou un réseau de transport ne se construit pas en 5 ans."],["Dépendances","Gaz importé, uranium, panneaux et batteries."]],
@@ -473,9 +486,8 @@ const THEMES=[
  ["attal","Tripler le rythme de baisse des émissions (de 1,8 % à 5 % par an) ; rénovation thermique massive.","attalpresident.fr (2026)","https://attalpresident.fr/programme/dette-ecologique"],
  ["retailleau","8 EPR2 supplémentaires si les 6 premiers avancent bien ; abroger le volet électricité de la "+T("ppe","PPE 3")+" et stopper les appels d'offres solaire et éolien en mer.","LR, livret « Électricité » (2026)","https://republicains.fr/wp-content/uploads/2026/05/LR_Electricite_vFF070626.pdf"],
  ["zemmour","Supprimer l'interdiction des "+T("thermique","thermiques en 2035")+" et tout financement de l'éolien.","Reconquête, européennes 2024","https://assets.ericzemmour.fr/document/Programme%20Reconqu%C3%AAte%20Europ%C3%A9ennes%202024.pdf","old"],
- ["tondelier","Limiter les thermiques à 110 km/h sur autoroute ; moratoire sur les "+T("megab","mégabassines")+".","Les Écologistes, juillet 2026",ECO+"#page=23"],
  ["roussel","Baisser de 30 % les tarifs de l'électricité et du gaz ; transports publics gratuits.","Discours 40e congrès PCF (2026)","https://www.pcf.fr/40e_congres_discours_de_cloture_de_fabien_roussel"],
- ["ruffin","Interdire la publicité pour les produits les plus polluants ; interdire les vols intérieurs si le train fait moins de 4 h.","nouspresident.fr (2026)","https://nouspresident.fr/travaillisme-ecologique/"]]},
+ ["devillepin","Poursuivre la construction des six "+T("epr2","EPR2")+" ; un million de voitures électriques compactes en leasing social sur le quinquennat.","La France humaniste, « Réussir à nouveau » (nov. 2026)",FH+"chapitre-1.html#proposition-6"]]},
 {id:"agri",name:"Agriculture",look:[["Revenu agricole","Les agriculteurs vivent-ils mieux de leur production ?"],["Prix consommateur","Qui absorbe la hausse : distributeurs, État ou ménages ?"],["Cadre européen","La PAC et les accords commerciaux se décident à Bruxelles."],["Ressources","Eau, sols, pesticides."]],
  ms:[["le_pen","« Exception agriculturelle » : exclure l'agriculture des accords de libre-échange ; 80 % de produits français dans les cantines.","Poligraph, programmes RN (2024)",PGA],
  ["melenchon","Créer 300 000 emplois agricoles par une agriculture relocalisée et écologique ; cantines 100 % bio et locales.","Poligraph, L'Avenir en commun (2025)",PGA],
@@ -483,8 +495,9 @@ const THEMES=[
  ["philippe","100 territoires de souveraineté alimentaire ; supprimer toute surtransposition agricole ; plan de transmission des exploitations.","Poligraph, propositions de candidature (juillet 2026)",PGA],
  ["attal","Contrats de transition agricole tripartites (bien-être animal, réduction des pesticides) ; origine affichée pour les produits hors UE.","Poligraph, programme Renaissance (2025)",PGA],
  ["retailleau","Reconnaître le stockage d'eau agricole comme d'« intérêt général majeur ».","Poligraph, programme LR (février 2026)",PGA],
- ["tondelier","Sortie progressive des pesticides de synthèse et des engrais azotés d'ici 2050 ; moratoire sur les "+T("megab","mégabassines")+".","Poligraph / Les Écologistes (juillet 2026)",PGA]],
- gap:"Zemmour, Roussel et Ruffin n'ont aucune mesure agriculture publiée sur Poligraph. Liste partielle pour les autres (49 mesures pour Retailleau)."},
+ ["lisnard","Viser 10 000 installations par an ; créer un compte épargne aléas climatiques plafonné à une année de chiffre d'affaires.","Nouvelle Énergie, carnet Agriculture (2026)",NE+"06/AGRICULTURE.pdf"],
+ ["devillepin","Réduire de moitié l'usage des phytosanitaires d'ici 2030 ; un statut d'exploitation familiale pour en maintenir 400 000.","La France humaniste, « Réussir à nouveau » (nov. 2026)",FH+"chapitre-22.html#proposition-219"]],
+ gap:"Zemmour et Roussel n'ont aucune mesure agriculture publiée sur Poligraph. Liste partielle pour les autres (49 mesures pour Retailleau)."},
 {id:"immig",name:"Immigration",look:[["Faisabilité juridique","Constitution, "+T("cedh","CEDH")+", droit de l'UE : la mesure tient-elle ?"],["Chiffres réels","Flux par motif : travail, famille, asile, études."],["Exécution","Une loi ne suffit pas : voir le faible taux d'exécution des "+T("oqtf","OQTF")+"."],["Économie","Besoins des secteurs en tension (santé, BTP, agriculture)."]],ms:[]},
 {id:"instit",name:"Institutions",look:[["Révision requise ?","Beaucoup de mesures exigent une "+T("rev","révision constitutionnelle")+"."],["Équilibre des pouvoirs","Président, Parlement, juges, citoyens."],["Garde-fous","Que se passe-t-il si la mesure est mal utilisée ?"],["Majorité nécessaire","Le président seul ne peut presque rien changer ici."]],ms:[]},
 {id:"securite",name:"Sécurité & justice",extra:1,look:[["Effet mesuré","La mesure a-t-elle fait baisser la délinquance là où elle a été essayée ?"],["Capacité","Places de prison, juges, policiers : existent-ils ?"],["Libertés","Quels contrôles, quels recours ?"],["Constitution","Peines automatiques, mineurs : le juge constitutionnel veille."]],ms:[]},
@@ -554,8 +567,8 @@ function sel(id,label,opts,cur){return `<div class="fctl"><label for="${id}" cla
 function seg(name,opts,cur){return `<div class="fctl"><span class="mono">Affichage</span><div class="seg" role="group">${opts.map(([v,t])=>`<button data-seg="${name}" data-val="${v}" aria-pressed="${cur===v}">${t}</button>`).join("")}</div></div>`}
 /* ---------- Votes des partis : Assemblée nationale (open data AN) et Parlement européen (HowTheyVote.eu, ODbL) ---------- */
 let EP=[], AN={pairs:{},votes:[],n:{}};
-const PORD=["melenchon","roussel","tondelier","glucksmann","attal","philippe","retailleau","le_pen","zemmour"];
-const PARTY={le_pen:{an:"RN",ep:"RN"},melenchon:{an:"LFI",ep:"LFI"},glucksmann:{an:"Socialistes",ep:"Place publique"},attal:{an:"Renaissance",ep:"Renaissance"},philippe:{an:"Horizons",ep:"Horizons"},retailleau:{an:"LR",ep:"LR"},tondelier:{an:"Écologistes",ep:"Écologistes"},roussel:{an:"PCF (GDR)",ep:null},zemmour:{an:null,ep:"Reconquête"},ruffin:{an:null,ep:null}}; /* Ruffin : pas de groupe à lui */
+const PORD=["melenchon","roussel","glucksmann","attal","philippe","retailleau","le_pen","zemmour"];
+const PARTY={le_pen:{an:"RN",ep:"RN"},melenchon:{an:"LFI",ep:"LFI"},glucksmann:{an:"Socialistes",ep:"Place publique"},attal:{an:"Renaissance",ep:"Renaissance"},philippe:{an:"Horizons",ep:"Horizons"},retailleau:{an:"LR",ep:"LR"},roussel:{an:"PCF (GDR)",ep:null},zemmour:{an:null,ep:"Reconquête"},lisnard:{an:null,ep:null},devillepin:{an:null,ep:null}}; /* Lisnard, Villepin : ni groupe à l'Assemblée ni eurodéputés */
 const EPLAB={"1":"Pour","-1":"Contre","0":"Abst."};
 const THEP=x=>THNAME[x]||"Autre";
 let PV={ch:"an",theme:"all",focus:"le_pen",a:"le_pen",b:"melenchon",mode:"desaccord",q:"",n:20};
@@ -587,7 +600,7 @@ function renderEP(){
  const bars=`<div class="pbars">${others.map(([c,r,n])=>`<button class="pbar" data-pduel="${c}" title="Comparer dans Face à face"><span class="pn">${pFull(c)}</span><span class="ptrack"><span class="pfill" style="width:${Math.round(r*100)}%"></span></span><span class="v">${Math.round(r*100)} %</span></button>`).join("")}</div>`;
  const cell=(a,b)=>{if(a===b)return '<td class="mx-self">—</td>';const [r,n]=pAgree(a,b);return r==null?'<td>·</td>':`<td style="background:color-mix(in srgb,var(--pos) ${Math.round(Math.max(0,Math.min(1,(r-0.2)/0.75))*100)}%,var(--surface))${r>0.7?";color:var(--bg)":""}" title="${pName(a)} / ${pName(b)} : ${Math.round(r*100)} % sur ${n} votes">${Math.round(r*100)}</td>`};
  const matrix=`<div class="tbl"><table class="mx"><thead><tr><th></th>${P.map(d=>`<th>${pName(d)}</th>`).join("")}</tr></thead><tbody>${P.map(a=>`<tr><th>${pName(a)}</th>${P.map(b=>cell(a,b)).join("")}</tr>`).join("")}</tbody></table></div>`;
- const missing=ch==="an"?"Reconquête n'a pas de groupe à l'Assemblée.":"Le PCF n'a pas d'eurodéputé.";
+ const missing=ch==="an"?"Reconquête, Nouvelle Énergie (Lisnard) et La France humaniste (Villepin) n'ont pas de groupe à l'Assemblée.":"Le PCF, Nouvelle Énergie (Lisnard) et La France humaniste (Villepin) n'ont pas d'eurodéputé.";
  box.innerHTML=head+`<div class="pswitch"><div class="seg" role="group" aria-label="Assemblée">${[["an","Assemblée nationale"],["ep","Parlement européen"]].map(([v,t])=>`<button data-pch="${v}" aria-pressed="${ch===v}">${t}</button>`).join("")}</div>
  ${sel("pv-theme","Thème",[["all","Tous les thèmes"],...THEMES.filter(t=>themes.includes(t.id)).map(t=>[t.id,t.name])],PV.theme)}</div>
  <div class="block" id="p-qui"><h3>Avec qui vote ce parti ?</h3>
@@ -595,7 +608,7 @@ function renderEP(){
  <p class="agree">${pName(PV.focus)} vote comme…</p>${bars}
  <p class="src">Part des votes où les deux partis ont eu la même position (pour, contre ou abstention). Deux oppositions votent souvent « contre » ensemble, pour des raisons opposées : un fort accord ne veut pas dire mêmes idées. Clique sur une barre pour comparer ces deux partis dans Face à face.</p>
  <details><summary class="src">Voir tous les partis d'un coup (tableau)</summary>${matrix}<p class="src">Partis rangés de la gauche vers la droite. Plus la case est foncée, plus ils votent pareil.</p></details></div>
- <p class="src">${ch==="an"?`Position de chaque groupe sur ${nTot.toLocaleString("fr-FR")} scrutins publics depuis juillet 2022, amendements compris (open data de l'Assemblée nationale). Glucksmann : Place publique siège dans le groupe socialiste.`:`Position majoritaire des eurodéputés français de chaque parti sur ${nTot.toLocaleString("fr-FR")} votes finaux depuis 2019 (HowTheyVote.eu, licence ODbL).`} ${missing} Ruffin n'a pas de groupe à lui.</p>`;
+ <p class="src">${ch==="an"?`Position de chaque groupe sur ${nTot.toLocaleString("fr-FR")} scrutins publics depuis juillet 2022, amendements compris (open data de l'Assemblée nationale). Glucksmann : Place publique siège dans le groupe socialiste.`:`Position majoritaire des eurodéputés français de chaque parti sur ${nTot.toLocaleString("fr-FR")} votes finaux depuis 2019 (HowTheyVote.eu, licence ODbL).`} ${missing}</p>`;
 }
 /* votes de deux partis, rangés par thème (utilisé dans Face à face) */
 function partyDiff(a,b,ch){
@@ -626,23 +639,14 @@ const DITVOTE=[
  {cand:"retailleau",parti:"LR",sujet:"Taxe carbone sur les carburants",verdict:"inc",niveau:"Déclaration du candidat, vote des eurodéputés de son parti",
   dit:{date:"4 décembre 2018",qui:"Bruno Retailleau, président du groupe LR au Sénat",txt:"Juge le moratoire sur la hausse de la taxe carbone « absolument insuffisant » et demande une annulation : « J'espère que ce moratoire est en réalité une annulation qui ne veut pas dire son nom. »",src:[["Public Sénat, 4/12/2018","https://www.publicsenat.fr/article/politique/moratoire-sur-la-hausse-des-taxes-sur-le-carburant-c-est-insuffisant-selon-bruno"]]},
   vote:{date:"18 avril 2023",qui:"Eurodéputés LR (7 sur 8, le 8e n'a pas voté), Parlement européen",txt:"Votent la réforme du marché carbone européen, qui crée un prix du carbone sur les carburants et le chauffage à partir de 2027 (« ETS2 ») : environ 11 à 13 centimes de plus par litre selon les estimations.",src:[["Vote du 18/04/2023","https://howtheyvote.eu/votes/154173"],["Institut Delors, l'ETS2 en infographie","https://institutdelors.eu/content/uploads/2025/10/Infographie_ETS2_gilet_jaune_transition_verte_Nguyen_FR.pdf"]]},
-  nuance:"La déclaration date de 2018. La réforme s'accompagne d'un Fonds social pour le climat destiné aux ménages modestes."},
- {cand:"ruffin",parti:"Debout",sujet:"Nouveaux réacteurs nucléaires",verdict:"evo",niveau:"Votes et déclarations du candidat",
-  vote:{date:"21 mars et 16 mai 2023",qui:"François Ruffin, député (alors LFI)",txt:"Vote contre la loi d'accélération de la construction de nouveaux réacteurs nucléaires, en première lecture puis sur le texte définitif.",src:[["Scrutin du 21/03/2023","https://www.assemblee-nationale.fr/dyn/16/scrutins/1243"],["Scrutin du 16/05/2023","https://www.assemblee-nationale.fr/dyn/16/scrutins/1533"]]},
-  dit:{date:"2023, puis programme 2027",qui:"François Ruffin",txt:"En 2023 : « Je ne suis pas favorable à une relance nucléaire. » Programme 2027 : « Nous poursuivrons aussi la construction des six réacteurs EPR2. »",src:[["Interview, 2023","https://actu.orange.fr/videos/politique/francois-ruffin-je-ne-suis-pas-favorable-a-une-relance-nucleaire-CNT000001JENgT.html"],["Programme 2027","https://nouspresident.fr/travaillisme-ecologique/"]]},
-  nuance:"Ses votes de 2023 étaient cohérents avec ses déclarations de l'époque : c'est un changement de position, assumé dans son programme."}
+  nuance:"La déclaration date de 2018. La réforme s'accompagne d'un Fonds social pour le climat destiné aux ménages modestes."}
 ];
 /* Pistes à vérifier : écart repéré et vote confirmé, mais déclaration introuvable, position nuancée ou lien indirect.
    Ce ne sont PAS des incohérences établies. */
 const AVERIF=[
  {cand:"le_pen",parti:"RN",sujet:"Crime d'écocide",etabli:"Jordan Bardella et les eurodéputés RN votent pour la directive européenne sur la protection de l'environnement par le droit pénal (27/02/2024), qui vise des atteintes « comparables à un écocide ».",src:[["Vote du 27/02/2024","https://howtheyvote.eu/votes/164462"]],manque:"MonVote classe Marine Le Pen « tout à fait contre » le crime d'écocide, mais sa source ne parle pas d'écocide. Nous n'avons trouvé aucune déclaration du RN sur le sujet."},
- {cand:"philippe",parti:"Horizons",sujet:"Fin des voitures thermiques neuves en 2035",etabli:"Les eurodéputés Horizons (Gilles Boyer, Nathalie Loiseau) votent pour l'objectif de 2035 au Parlement européen (08/06/2022).",src:[["Vote du 08/06/2022","https://howtheyvote.eu/votes/144009"]],manque:"MonVote place Édouard Philippe « plutôt contre » mais ne cite aucune source, et nous n'en avons pas trouvé."},
- {cand:"glucksmann",parti:"Place publique",sujet:"Nouveaux réacteurs nucléaires",etabli:"Raphaël Glucksmann vote contre la résolution européenne sur les petits réacteurs nucléaires (12/12/2023).",src:[["Vote du 12/12/2023","https://howtheyvote.eu/votes/162205"]],manque:"Sa position publiée est nuancée : nucléaire « énergie de transition » (programme 2024), « il faudra les deux », nucléaire et renouvelables (2026). L'écart avec un vote contre n'est pas net."},
- {cand:"glucksmann",parti:"groupe socialiste",sujet:"Âge de départ à la retraite",etabli:"Le groupe socialiste vote l'abrogation de la réforme de 2023 (résolution du 05/06/2025, 44 voix sur 44).",src:[["Scrutin du 05/06/2025","https://www.assemblee-nationale.fr/dyn/17/scrutins/2257"]],manque:"Glucksmann veut que « ceux qui ont les carrières les plus hachées » puissent partir plus tôt et que les cadres partent plus tard (2026). Et Place publique ne pèse qu'une petite partie du groupe socialiste."},
- {cand:"glucksmann",parti:"Place publique",sujet:"Expulsion des étrangers en situation irrégulière",etabli:"Raphaël Glucksmann vote contre le règlement européen « retour » (17/06/2026).",src:[["Vote du 17/06/2026","https://howtheyvote.eu/votes/194134"]],manque:"MonVote le place « plutôt pour » des expulsions systématiques, d'après une interview sur l'application des OQTF ; il y rejette aussi une « logique purement sécuritaire ». Pas d'explication de vote trouvée."},
- {cand:"retailleau",parti:"LR",sujet:"Crime d'écocide",etabli:"La majorité de droite du Sénat supprime le délit d'écocide de la loi Climat (25/06/2021) ; en 2024, les eurodéputés LR votent la directive pénale environnementale.",src:[["Public Sénat, 25/06/2021","https://www.publicsenat.fr/article/parlementaire/loi-climat-les-senateurs-enterinent-la-suppression-du-delit-d-ecocide-189776"],["Vote du 27/02/2024","https://howtheyvote.eu/votes/164462"]],manque:"Écart entre élus LR, mais Bruno Retailleau n'est pas cité dans ce débat, et la directive ne crée pas de crime d'écocide en droit français."},
- {cand:"retailleau",parti:"LR",sujet:"Contrôles aux frontières de l'Union",etabli:"6 eurodéputés LR sur 8 votent contre la réforme du code frontières Schengen (24/04/2024).",src:[["Vote du 24/04/2024","https://howtheyvote.eu/votes/168272"]],manque:"Deux semaines plus tôt, LR avait rejeté le Pacte migratoire en le jugeant « trop laxiste » (François-Xavier Bellamy, Public Sénat). Pour le code Schengen, aucune explication n'a été trouvée : probablement un vote contre un texte jugé trop faible."},
- {cand:"ruffin",parti:"Debout",sujet:"Soutien militaire à l'Ukraine",etabli:"François Ruffin vote contre la déclaration du Gouvernement sur l'accord de sécurité franco-ukrainien (12/03/2024).",src:[["Scrutin du 12/03/2024","https://www.assemblee-nationale.fr/dyn/16/scrutins/3461"]],manque:"Un message de 2025, cité par MonVote, le dirait favorable à « fournir Kyev en armes » : ce serait une évolution. Nous n'avons pas pu consulter ce message pour le vérifier."}
+ {cand:"philippe",parti:"Horizons",sujet:"Fin des voitures thermiques neuves en 2035",etabli:"Les eurodéputés Horizons (Gilles Boyer, Nathalie Loiseau) votent pour l'objectif de 2035 au Parlement européen (08/06/2022).",src:[["Vote du 08/06/2022","https://howtheyvote.eu/votes/144009"],["Loi d'orientation des mobilités, vie-publique.fr","https://vie-publique.fr/loi/20809-loi-du-24-decembre-2019-dorientation-des-mobilites-lom"]],manque:"MonVote place Édouard Philippe « plutôt contre » mais ne cite aucune source, et nous n'en avons pas trouvé. À l'inverse, son gouvernement a fait voter en 2019 la loi d'orientation des mobilités, qui prévoit la fin des ventes de voitures à énergies fossiles d'ici 2040."},
+ {cand:"glucksmann",parti:"Place publique",sujet:"Nouveaux réacteurs nucléaires",etabli:"Raphaël Glucksmann vote pour l'objection à l'inclusion du nucléaire et du gaz dans la taxonomie verte européenne (06/07/2022), puis contre la résolution européenne sur les petits réacteurs nucléaires (12/12/2023). Il vote en revanche pour le règlement sur l'industrie « zéro net », qui inclut le nucléaire (25/04/2024).",src:[["Vote du 06/07/2022","https://howtheyvote.eu/votes/146888"],["Vote du 12/12/2023","https://howtheyvote.eu/votes/162205"],["Vote du 25/04/2024","https://howtheyvote.eu/votes/168485"],["Son plan énergie, 9/11/2026","https://www.les-energies-renouvelables.eu/article/actualites/energies/glucksmann-veut-plus-que-doubler-les-renouvelables-dici-2035-sans-lacher-le-nucleaire-2522/"]],manque:"Le 9/11/2026, il « juge nécessaire un programme de nouveaux réacteurs », dont l'ampleur dépendrait d'une expertise de la Cour des comptes. Ce serait une évolution, mais ses votes sont mêlés : l'objection de 2022 visait aussi le gaz, et la résolution de 2023 ne portait que sur les petits réacteurs."},
 ];
 const DVLAB={inc:["Incohérence","def"],evo:["A changé de position","nondef"]};
 function ditVoteHTML(){
@@ -656,8 +660,8 @@ function ditVoteHTML(){
   <p class="src"><a href="${issue(c)}" target="_blank" rel="noopener">Signaler une erreur sur ce cas</a></p></article>`}).join("");
  const cnt=C.map(c=>[c[1],DITVOTE.filter(d=>d.cand===c[0]).length]);
  return `<div class="block"><h3>Dit / a voté</h3><p>Ce qu'un candidat ou son parti affirme, à côté de ce que lui ou son groupe a réellement voté sur le même sujet.</p>
- <p class="src">Comment ces cas ont été choisis : une comparaison automatique des 100 positions MonVote2027 avec les votes à l'Assemblée et au Parlement européen a produit 74 alertes. Chacune a été relue à la main : la plupart tombent à l'examen (vote tactique, texte plus large que la question, vote contre un texte jugé trop faible, désaccord sur le moyen). Restent ${DITVOTE.length} cas, retenus seulement si le vote est confirmé sur le registre officiel et la déclaration retrouvée à sa source, et ${AVERIF.length} <a href="#a-verifier">pistes à vérifier</a>. Les votes d'amendements sur l'économie, le budget et les retraites (2024-2026) ont aussi été examinés : les partis y votent presque toujours selon leurs positions, et aucun nouveau cas n'en ressort.</p></div>
- <div class="note">Aucun cas pour un candidat ne veut pas dire qu'il est cohérent. Plusieurs candidats n'ont jamais siégé au Parlement, et les votes de 2022-2024 sur les amendements (retraites, loi immigration) ne sont pas encore examinés. Cas par candidat à ce jour : ${cnt.map(([n,k])=>`${n} ${k}`).join(" · ")}.</div>
+ <p class="src">Comment ces cas ont été choisis : une comparaison automatique des 100 positions MonVote2027 avec les votes à l'Assemblée et au Parlement européen a produit 74 alertes. Chacune a été relue à la main : la plupart tombent à l'examen (vote tactique, texte plus large que la question, vote contre un texte jugé trop faible, désaccord sur le moyen). Restent ${DITVOTE.length} cas, retenus seulement si le vote est confirmé sur le registre officiel et la déclaration retrouvée à sa source, et ${AVERIF.length} <a href="#a-verifier">pistes à vérifier</a>. Les votes d'amendements ont aussi été examinés : sur l'économie, le budget et les retraites (2024-2026), et sur la réforme des retraites de 2023 (172 scrutins relus avec le texte de chaque amendement). Les partis y votent presque toujours selon leurs positions, et aucun nouveau cas n'en ressort. La loi immigration de 2023 n'a donné lieu à aucun vote d'amendement en séance, l'Assemblée ayant adopté une motion de rejet. Des pistes sont aussi tombées après recherche, par exemple : Glucksmann sur l'âge de départ (il demande l'abrogation de la réforme de 2023, que son groupe a votée en 2025), Place publique contre le règlement européen « retour » (texte jugé inefficace pour exécuter les OQTF), LR contre le code frontières Schengen (qui plafonne les contrôles aux frontières nationales que Retailleau veut permanents).</p></div>
+ <div class="note">Aucun cas pour un candidat ne veut pas dire qu'il est cohérent. Plusieurs candidats n'ont jamais siégé au Parlement, et beaucoup de votes portent sur des textes plus larges que la question posée. Cas par candidat à ce jour : ${cnt.map(([n,k])=>`${n} ${k}`).join(" · ")}.</div>
  <div class="dvcards">${cards}</div>
  <div class="block" id="a-verifier"><h3>Pistes à vérifier</h3>
  <p class="src">Ici, le vote est confirmé, mais l'écart avec ce que dit le candidat n'est pas établi : déclaration introuvable, position nuancée ou lien indirect. <b>Ce ne sont pas des incohérences.</b> Ce sont des questions ouvertes, en attente de recherches. Si tu as une source, signale-la.</p></div>
@@ -806,14 +810,19 @@ const CONTRO=[
  {who:"Jordan Bardella (RN, pressenti Premier ministre)",title:"Écrits antisémites attribués par Mediapart",
   lv:[["fait","Contradiction reconnue","Il avait affirmé que Jean-Marie Le Pen n'était pas antisémite, a parlé ensuite de « remarque maladroite », puis a reconnu en mai 2024 des propos « éminemment antisémites » du fondateur du FN.","https://fr.euronews.com/2026/09/30/jordan-bardella-repond-a-emmanuel-macron-sur-lantisemitisme"],
   ["alleg","Allégation contestée","Mediapart lui attribue des propos antisémites et complotistes dans des conversations privées entre 2013 et 2015. Il parle de « faux grossiers » et a porté plainte en "+T("diff","diffamation")+" (plainte déposée, selon Poligraph).","https://poligraph.fr/affaires/plainte-en-diffamation-de-jordan-bardella-contre-mediapart"],
+  ["alleg","Procédure en cours","Après sa plainte contre X du 10 novembre 2026, le parquet de Paris a ouvert une enquête pour « faux et usage de faux » (confirmée le 2 décembre). Cela ne tranche pas l'authenticité des messages : Mediapart dit disposer d'une extraction certifiée par Meta, et a publié de nouveaux éléments avec Le Monde le 26 novembre.","https://www.zinfos974.com/ecrits-antisemites-attribues-a-bardella-une-enquete-ouverte-apres-sa-plainte/"],
   ["q","Point à surveiller","Il dit qu'on lui prête des propos tenus « mineur ». Il a eu 18 ans le 13 septembre 2013 et les échanges cités vont jusqu'en 2015. Si les messages sont authentiques, cette défense ne tient pas sur les dates.","https://www.euronews.com/2026/09/28/national-rallys-bardella-denies-report-he-made-antisemitic-remarks"],
   ["fait","Fact-checks","Sur 25 déclarations vérifiées, une majorité est jugée fausse, plutôt fausse ou trompeuse (voir l'onglet Fact-checks). C'est un indice de rapport aux faits, pas une preuve de mensonge délibéré.",""]]},
  {who:"Marine Le Pen (RN)",title:"Assistants parlementaires européens",
-  lv:[["fait","Décision de justice","Condamnée en appel le 7 juillet 2026 pour détournement de fonds du Parlement européen. La peine d'"+T("inelig","inéligibilité")+" a été réduite, ce qui lui permet d'être candidate. Selon Poligraph, un pourvoi en cassation est en cours : la condamnation n'est donc pas définitive.","https://poligraph.fr/affaires/marine-le-pen-condamnation-de-marine-le-pen-pour-detournement-de-fonds-publics-dans-l-affaire-des-assistants-parlementaires-europeens-du-fn"]]},
+  lv:[["fait","Décision de justice","Condamnée en appel le 7 juillet 2026 pour détournement de fonds du Parlement européen. La peine d'"+T("inelig","inéligibilité")+" a été réduite, ce qui lui permet d'être candidate. Selon Poligraph, un pourvoi en cassation est en cours : la condamnation n'est donc pas définitive.","https://poligraph.fr/affaires/marine-le-pen-condamnation-de-marine-le-pen-pour-detournement-de-fonds-publics-dans-l-affaire-des-assistants-parlementaires-europeens-du-fn"],
+  ["q","Point à surveiller","La Cour de cassation examinera le pourvoi le 4 mars 2027, décision attendue début avril, quelques jours avant le premier tour. Le 16 décembre, elle a refusé de transmettre sa question prioritaire de constitutionnalité. Si l'arrêt d'appel était cassé, l'inéligibilité de première instance (cinq ans) pourrait retrouver ses effets jusqu'à un nouveau procès.","https://www.publicsenat.fr/actualites/politique/affaire-des-assistants-parlementaires-du-fn-la-cour-de-cassation-rejette-la-question-prioritaire-de-constitutionnalite"]]},
+ {who:"Jean-Luc Mélenchon (LFI)",title:"Publications antisémites relayées sur ses comptes Facebook",
+  lv:[["alleg","Allégation contestée","Mediapart a relevé (9 décembre 2026) au moins six publications antisémites, complotistes ou d'extrême droite partagées sur ses deux comptes Facebook entre juin et septembre. L'enquête n'établit pas qu'il les a écrites ou partagées sciemment ; LFI invoque des erreurs de modération.","https://fr.euronews.com/2026/12/10/des-posts-antisemites-relayes-sur-les-comptes-de-jean-luc-melechon-lfi-plaide-des-erreurs-"]]},
  {who:"Jean-Luc Mélenchon (LFI)",title:"Coût du programme contesté",
   lv:[["alleg","Estimation contestée","Selon L'Essentiel de l'Éco, l'Institut Montaigne chiffrait le programme 2022 (d'architecture fiscale proche) à 332 Md€ de dépenses annuelles en plus, contre 250 Md€ revendiqués par LFI. Source secondaire, à vérifier sur le chiffrage 2027.","https://lessentieldeleco.fr/7512-melenchon-promet-une-economie-collectiviste-ce-que-ca-signifie-vraiment/"]]},
  {who:"Édouard Philippe (Horizons)",title:"Cité numérique du Havre",
-  lv:[["alleg","Procédure en cours","Poligraph recense une information judiciaire pour favoritisme et détournement de fonds publics autour de la Cité numérique du Havre, où il est mis en cause. Instruction en cours : aucune culpabilité établie.","https://poligraph.fr/affaires/affaire-de-favoritisme-et-detournement-de-fonds-publics-au-havre"]]},
+  lv:[["alleg","Procédure en cours","Poligraph recense une information judiciaire, ouverte en mai 2026, pour favoritisme et détournement de fonds publics autour de la Cité numérique du Havre. Instruction en cours : aucune culpabilité établie.","https://poligraph.fr/affaires/affaire-de-favoritisme-et-detournement-de-fonds-publics-au-havre"],
+  ["fait","Statut dans la procédure","Le 29 octobre 2026, il a été placé sous le statut de "+T("temass","témoin assisté")+" : il n'est pas mis en examen.","https://fr.euronews.com/2026/10/30/le-candidat-a-la-presidentielle-edouard-philippe-place-sous-le-statut-de-temoin-assiste"]]},
  {who:"Éric Zemmour (Reconquête)",title:"Condamnations pour ses propos",
   lv:[["fait","Décisions de justice","Plusieurs condamnations définitives pour provocation à la haine ou injure, dont celle confirmée par la Cour de cassation en septembre 2025 (15 000 €) pour un discours de 2019. Détail dans l'onglet Justice.","https://poligraph.fr/affaires/eric-zemmour-diatribe-anti-immigration-de-2019"]]},
  {who:"Tous les grands candidats de 2022",title:"Des programmes mal financés",
@@ -832,7 +841,7 @@ function renderMethode(){
  document.getElementById("v-methode").innerHTML=`<div class="block"><h2>Méthode</h2>
  <p class="lede">D'où viennent les données, comment elles sont traitées, et ce que cette page ne sait pas faire.</p></div>
  <div class="card"><h3>Les sources</h3>
- <p><b>Candidats retenus</b> : les 10 premiers du sondage Ifop du 17-19 octobre 2026 (Le Pen 35 %, Mélenchon 15 %, Glucksmann 12 %, Philippe 12 %, Attal 6 %, Retailleau 6 %, Zemmour 3,5 %, Tondelier 3 %, Roussel 2 %, Ruffin 2 %). Bardella apparaît dans Justice et Fact-checks comme Premier ministre pressenti.</p>
+ <p><b>Candidats retenus</b> : au départ, les 10 premiers du sondage Ifop du 17-19 octobre 2026. Mise à jour du 21 décembre 2026 : François Ruffin (21 novembre) et Marine Tondelier (13 décembre, ralliée à Jean-Luc Mélenchon) ont retiré leur candidature. Ils sont remplacés par David Lisnard et Dominique de Villepin, candidats déclarés (Ipsos, 26 novembre-3 décembre 2026 : Lisnard 13,5 à 17 % selon les hypothèses, Villepin 2,5 à 4 %). Bardella apparaît dans Justice et Fact-checks comme Premier ministre pressenti.</p>
  <p><b>Positions</b> : <a href="https://monvote2027.fr/donnees" target="_blank" rel="noopener">MonVote2027</a>, 100 questions sur 5 niveaux, chacune avec ses sources (programmes, déclarations, articles, votes).</p>
  <p><b>Affaires judiciaires et fact-checks</b> : exports de l'API publique de <a href="https://poligraph.fr" target="_blank" rel="noopener">Poligraph</a>.</p>
  <p><b>Votes au Parlement européen</b> : <a href="https://howtheyvote.eu" target="_blank" rel="noopener">HowTheyVote.eu</a>, sous <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License (ODbL)</a>. Seuls les votes finaux sur un texte sont retenus (pas les amendements). La position d'une délégation est celle de la majorité de ses eurodéputés présents ; elle est signalée « divisés » quand moins de 75 % ont voté pareil. Les propositions de rejet et votes de procédure sont écartés (leur sens est inversé). Les données dérivées publiées ici restent sous ODbL.</p>
@@ -857,8 +866,9 @@ function renderMethode(){
  <div class="card"><h3>Limites connues</h3>
  <ul class="lim">
  <li><b>Les questions ne sont pas neutres par nature.</b> Leur choix et leur formulation viennent de MonVote2027 ; ton score dépend d'eux.</li>
+ <li><b>Certaines positions MonVote2027 sont contredites par les votes.</b> Exemple : MonVote classe Marine Le Pen « plutôt contre » une taxe sur les superprofits pétroliers, d'après un porte-parole du RN. Or elle a voté pour une contribution de 25 % sur ces bénéfices (<a href="https://www.assemblee-nationale.fr/dyn/16/scrutins/103" target="_blank" rel="noopener">scrutin du 23/07/2022</a>) et défendu une taxe sur les surprofits en avril 2026 (<a href="https://www.sudradio.fr/societe/surtaxe-des-surprofits-de-totalenergies-normale-pour-le-pen-pas-la-priorite-pour-bardella" target="_blank" rel="noopener">Sud Radio</a>).</li>
  <li><b>Les citations sont des résumés</b> rédigés par MonVote2027 : vérifie la source avant de citer un candidat.</li>
- <li><b>Les votes européens ne couvrent pas tout le monde</b> : Roussel et Ruffin n'ont pas d'eurodéputés, et seuls Glucksmann et Bardella y votent en personne. Les autres sont représentés par leur parti.</li>
+ <li><b>Les votes européens ne couvrent pas tout le monde</b> : Roussel, Lisnard et Villepin n'ont pas d'eurodéputés, et seuls Glucksmann et Bardella y votent en personne. Les autres sont représentés par leur parti.</li>
  <li><b>Les mesures phares sont partielles</b> : les pages de mesures de Poligraph sont protégées contre les accès automatisés.</li>
  <li><b>Les bases citoyennes peuvent être incomplètes</b> : l'absence d'une affaire ou d'un fact-check ne prouve rien.</li>
  <li><b>Certaines mesures datent de 2022 ou 2024</b> (étiquette jaune) et n'ont pas forcément été reprises pour 2027.</li></ul></div>
@@ -867,7 +877,7 @@ function renderMethode(){
  <p class="src">Code source : <a href="${REPO}" target="_blank" rel="noopener">${REPO.replace("https://","")}</a></p></div>`;
 }
 
-function show(v){document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));document.querySelectorAll("section.view").forEach(s=>s.hidden=s.id!=="v-"+v);if(v==="affinite")renderAff();if(v==="votes")renderEP();if(v==="duel")renderDuel()}
+function show(v){document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));document.querySelectorAll("section.view").forEach(s=>s.hidden=s.id!=="v-"+v);if(v==="affinite")renderAff();if(v==="votes")renderEP();if(v==="duel")renderDuel();if(v==="programmes")renderProg()}
 document.querySelector("nav.tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(b)show(b.dataset.v)});
 
 const pop=document.getElementById("pop");
@@ -921,7 +931,7 @@ Promise.all(["questions","affaires","factchecks","meta","europarl","an"].map(n=>
 .then(([q,a,f,m,ep,an])=>{Q=q;AFF=a;FC=f;META=m;EP=ep;AN=an;
  document.getElementById("stamp").innerHTML=`Données du ${esc(m.built_at)}<br>1er tour : 18 avril 2027<br>2nd tour : 2 mai 2027`;
  renderCartes();renderThemes();renderEP();renderJustice();renderFC();renderContro();renderMethode();
- const h0=(location.hash||"").slice(1);if(["cartes","themes","affinite","duel","votes","justice","factchecks","controverses","methode"].includes(h0))show(h0);})
+ const h0=(location.hash||"").slice(1);if(["cartes","programmes","themes","affinite","duel","votes","justice","factchecks","controverses","methode"].includes(h0))show(h0);})
 .catch(err=>{document.getElementById("v-themes").innerHTML=`<p class="note">Les données n'ont pas pu être chargées (${esc(err.message)}). Recharge la page ; si le problème persiste, les fichiers de données manquent dans la publication.</p>`});
 /* ---------- Cartes candidats / partis ----------
    Tout est calculé à partir des 100 positions MonVote2027, avec la même règle pour chaque candidat.
@@ -1043,16 +1053,16 @@ const AXES=[
 const PMETA={
  melenchon:{p:"La France insoumise",col:"#c9283e",fam:"Gauche radicale"},
  roussel:{p:"Parti communiste français",col:"#c4001a",fam:"Gauche communiste"},
- ruffin:{p:"Debout",col:"#e0623a",fam:"Gauche"},
- tondelier:{p:"Les Écologistes",col:"#2a9157",fam:"Gauche écologiste"},
  glucksmann:{p:"Place publique",col:"#d93a7c",fam:"Gauche sociale-démocrate"},
+ devillepin:{p:"La France humaniste",col:"#7a5c99",fam:"Gaulliste, se dit transversal"},
  attal:{p:"Renaissance",col:"#d9a400",fam:"Centre"},
  philippe:{p:"Horizons",col:"#1b6fb5",fam:"Centre droit"},
  retailleau:{p:"Les Républicains",col:"#2a55a8",fam:"Droite"},
+ lisnard:{p:"Nouvelle Énergie",col:"#3a8fb7",fam:"Droite libérale"},
  le_pen:{p:"Rassemblement national",col:"#0d378a",fam:"Extrême droite"},
  zemmour:{p:"Reconquête",col:"#1b2a4a",fam:"Extrême droite"}
 };
-const CORD=["melenchon","roussel","ruffin","tondelier","glucksmann","attal","philippe","retailleau","le_pen","zemmour"];
+const CORD=["melenchon","roussel","glucksmann","devillepin","attal","philippe","retailleau","lisnard","le_pen","zemmour"];
 let CM={mode:"cand",flip:{},filtre:"all"};
 function axisScore(c,ax){let s=0,n=0;for(const [q,o] of Object.entries(ax.q)){const qq=Q.find(x=>x.qid===q);if(!qq)continue;const p=qq.pos[c];if(p==null)continue;s+=p*o;n++}return n?[s/(2*n),n]:[null,0]}
 function cardData(c){
@@ -1142,6 +1152,134 @@ function renderCartes(){
  <p class="src"><b>Partis</b> : la carte reprend les positions du candidat (le programme du parti pour 2027) et ajoute la façon dont son groupe vote réellement.</p></details>`;
  if(CM.open)openCard(CM.open);
 }
+
+/* ---------- Programmes ----------
+   Un onglet par candidat : où en est son programme, où le lire, et ses mesures phares, rangées par thème.
+   Source unique des mesures : THEMES[].ms (app.js). Ce fichier y ajoute les mesures des thèmes
+   qui n'en avaient pas (immigration, institutions, sécurité, international, société) et celles des
+   candidats arrivés plus tard. Une mesure n'est ajoutée que si son candidat est dans la liste C,
+   pour qu'un candidat retiré n'apparaisse nulle part.
+   Format d'une mesure : [candidat, texte, libellé de la source, url, "old" si source antérieure à 2025]. */
+const PGI=PG+"immigration", PGINS=PG+"institutions", PGS=PG+"securite-justice", PGD=PG+"affaires-etrangeres-defense", PGE=PG+"education-recherche", PGSO=PG+"societe-droits-libertes";
+const EPH="https://www.edouardphilippe.fr/programme/", ATP="https://attalpresident.fr/programme/";
+const LCP_LIS="https://lcp.fr/actualites/presidentielle-2027-retraites-immigration-sante-que-propose-david-lisnard-446793";
+const LCP_VIL="https://lcp.fr/actualites/presidentielle-2027-que-retenir-des-258-propositions-du-programme-de-dominique-de";
+const LCP_VIL_FISC="https://lcp.fr/actualites/presidentielle-2027-dominique-villepin-veut-une-nouvelle-abolition-des-privileges-et-un";
+const PS_RET="https://www.publicsenat.fr/actualites/politique/presidentielle-2027-bruno-retailleau-veut-renverser-la-table-avec-une-profonde-reforme-constitutionnelle";
+const PS_LP="https://www.publicsenat.fr/actualites/politique/140-milliards-deuros-deconomies-dici-2032-leffort-radical-propose-par-marine-le-pen-pour-redresser-les-f";
+
+const MS_ADD={
+ eco:[["le_pen","Contre-budget : 140 Md€ d'économies d'ici 2032, dont 15 Md€ sur l'immigration dès 2027 (29 Md€ en année pleine) et la fin de « la quasi-totalité des agences ».","Public Sénat, 06/10/2026",PS_LP],
+  ["lisnard","Réduire les dépenses publiques de 80 Md€ en 2028 ; 450 000 postes d'agents publics en moins à la fin du quinquennat.","LCP, 14/12/2026",LCP_LIS],
+  ["devillepin","Loi organique de baisse des déficits pour repasser sous 3 % du PIB en 2031.","Programme « Réussir à nouveau » (LCP, 20/11/2026)",LCP_VIL],
+  ["devillepin","« Big bang » fiscal : neuf grands impôts, une CSG à taux unique (plus de 200 Md€ de cotisations basculés vers elle), suppression progressive de toutes les niches fiscales et sociales, un impôt unique sur le patrimoine.","LCP, 28/08/2026",LCP_VIL_FISC]],
+ retraites:[["lisnard","Un étage de "+T("capi","capitalisation")+" obligatoire et individuel ; chacun choisit son âge de départ selon ce qu'il a cotisé.","LCP, 14/12/2026",LCP_LIS],
+  ["devillepin","Référendum sur la réforme des retraites, après un débat parlementaire jusqu'en avril 2028.","Programme « Réussir à nouveau » (LCP, 20/11/2026)",LCP_VIL]],
+ sante:[["lisnard","Supprimer les agences régionales de santé (ARS) ; accès direct aux médecins spécialistes.","LCP, 14/12/2026",LCP_LIS]],
+ solidarite:[["devillepin","Plan de soutien aux « 11 millions d'aidants ».","Programme « Réussir à nouveau » (LCP, 20/11/2026)",LCP_VIL]],
+ energie:[["lisnard","Supprimer la part de l'État dans l'accise (taxe) sur l'électricité.","LCP, 14/12/2026",LCP_LIS]],
+ immig:[["le_pen","Supprimer toutes les dérogations qui empêchent les expulsions d'étrangers.","Poligraph, programme RN (juin 2024)",PGI,"old"],
+  ["melenchon","Régulariser les sans-papiers qui travaillent, étudient ou ont des enfants scolarisés ; droit du sol intégral pour tout enfant né en France.","Poligraph, L'Avenir en commun (nov. 2026)",PGI],
+  ["glucksmann","Force européenne de sauvetage en mer ; remplacer le système de Dublin par une répartition des demandeurs d'asile entre pays de l'UE, sans externaliser l'asile.","Poligraph, Place publique (mars 2026)",PGI],
+  ["philippe","Diviser par deux l'immigration légale ; moratoire sur le regroupement familial pendant tout le quinquennat ; dénoncer l'accord franco-algérien de 1968.","edouardphilippe.fr (nov. 2026)",EPH+"immigration"],
+  ["attal","Admission au travail par un système à points ; regroupement familial après 24 mois de présence au lieu de 18, avec maîtrise du français ; quotas revus tous les deux ans.","attalpresident.fr (2026)",ATP+"france-puissante/une-immigration-choisie-accueillir-moins"],
+  ["retailleau","Supprimer le droit du sol par une révision de la Constitution soumise à référendum ; expulsion obligatoire de tout étranger condamné ou menaçant l'ordre public.","Poligraph, programme de candidature (sept. 2026)",PGI],
+  ["zemmour","Renvoyer 2 millions de personnes en 5 ans, pour une « immigration négative » ; renvoyer tous les délinquants étrangers.","Poligraph, interviews et discours (nov.-déc. 2026)",PGI],
+  ["lisnard","Immigration choisie par quotas, qui diviserait par huit le nombre de titres de séjour délivrés.","LCP, 14/12/2026",LCP_LIS],
+  ["devillepin","Un « livre blanc de l'immigration », puis une loi de programmation sur plusieurs années.","Programme « Réussir à nouveau » (LCP, 20/11/2026)",LCP_VIL],
+  ["tondelier","Régulariser travailleurs, étudiants et parents d'enfants scolarisés selon des critères de résidence, de famille et d'activité.","Les Écologistes, juillet 2026",ECO+"#page=179"]],
+ instit:[["le_pen","Supprimer une large partie des agences et autorités administratives.","Poligraph, programme RN (sept. 2024)",PGINS,"old"],
+  ["melenchon","Convoquer une Assemblée constituante pour passer à la 6e République, puis soumettre la nouvelle Constitution à référendum.","Poligraph, L'Avenir en commun (nov. 2026)",PGINS],
+  ["glucksmann","Créer une « Assemblée citoyenne du futur » de citoyens tirés au sort.","Poligraph, Place publique (mars 2026)",PGINS],
+  ["philippe","Inscrire une « règle d'or » budgétaire dans la Constitution, adoptée par référendum dès le début du quinquennat.","edouardphilippe.fr (nov. 2026)",EPH+"comptes-publics"],
+  ["attal","Une journée référendaire par an ; ramener l'Assemblée à 350 députés et le Sénat à 200 sénateurs.","attalpresident.fr (2026)",ATP+"autre-presidence/partager-le-pouvoir"],
+  ["retailleau",T("rev","Révision constitutionnelle")+" soumise à référendum à la rentrée 2027 : référendum ouvert à tout le champ de la loi, seuil du référendum d'initiative partagée abaissé à environ 2,5 millions de signatures, possibilité de passer outre une censure du "+T("conscons","Conseil constitutionnel")+" par référendum ou par le Congrès.","Public Sénat, 03/09/2026",PS_RET],
+  ["zemmour","Référendum sur la politique migratoire ; gouvernement réduit à 10 ministres.","Poligraph, interview et discours (nov. 2026)",PGINS],
+  ["roussel","Convention citoyenne des personnes handicapées, pour leur donner la parole et le pouvoir d'agir.","Poligraph, programme PCF (déc. 2025)",PGINS],
+  ["lisnard","Référendums sur l'immigration, l'organisation territoriale ou la justice des mineurs, grâce à un article 11 élargi ; généraliser la règle « le silence de l'administration vaut accord ».","LCP, 14/12/2026",LCP_LIS],
+  ["devillepin","Droit de vote à 16 ans ; référendums réguliers ; un Conseil des communes chaque mois.","Programme « Réussir à nouveau » (LCP, 20/11/2026)",LCP_VIL],
+  ["tondelier","Proportionnelle intégrale aux législatives, sans prime majoritaire, dans des circonscriptions régionales.","Poligraph, Les Écologistes (juillet 2026)",PGINS],
+  ["ruffin","Loi de « séparation de l'argent et de l'État » ; rendre publiques les rencontres des décideurs (qui a été reçu, sur quel sujet).","Poligraph, propositions de candidature (juillet 2026)",PGINS]],
+ securite:[["le_pen","Peines planchers pour les récidivistes.","Poligraph, programme RN (juin 2024)",PGS,"old"],
+  ["melenchon","Renforcer l'indépendance de la justice vis-à-vis de l'exécutif ; sortir de la logique du « tout carcéral ».","Poligraph, L'Avenir en commun (nov. 2026)",PGS],
+  ["glucksmann","« Choc » de justice de proximité ; doubler le nombre de Maisons du droit et de la justice.","Poligraph, Place publique (mars 2026)",PGS],
+  ["philippe","30 000 places de prison pour les peines courtes ; retour des peines planchers ; « état d'urgence narco » dans les zones les plus touchées par le trafic.","edouardphilippe.fr (nov. 2026)",EPH+"justice"],
+  ["attal","3 000 magistrats et greffiers de plus ; supprimer le juge de l'application des peines ; enquêtes bouclées en trois mois pour les viols et agressions sexuelles sur mineurs.","attalpresident.fr (2026)",ATP+"france-puissante/en-finir-avec-l-impunite"],
+  ["retailleau","« Plan Vauban numérique » de cybersécurité piloté par une ANSSI renforcée.","Poligraph, programme LR (juillet 2026)",PGS],
+  ["zemmour","Amende de 5 000 € pour les consommateurs de drogue.","Poligraph, interview et discours (nov.-déc. 2026)",PGS],
+  ["roussel","Plus de pompiers et plus de matériel d'intervention.","Poligraph, discours de campagne (août 2026)",PGS],
+  ["lisnard","20 000 places de prison ; doubler les effectifs des tribunaux correctionnels.","LCP, 14/12/2026",LCP_LIS],
+  ["tondelier","9 000 postes de magistrats en dix ans.","Poligraph, Les Écologistes (juillet 2026)",PGS],
+  ["ruffin","Supprimer la Cour de justice de la République ; renforcer l'indépendance du parquet.","Poligraph, propositions de candidature (juillet 2026)",PGS]],
+ monde:[["le_pen","Renforcer le contrôle des investissements étrangers dans les secteurs stratégiques ; faire de la lutte contre les ingérences étrangères une priorité.","Poligraph, programme RN (sept. 2024)",PGD,"old"],
+  ["melenchon","Quitter immédiatement le commandement intégré de l'OTAN, puis l'organisation elle-même, par étapes.","Poligraph, L'Avenir en commun (nov. 2026)",PGD],
+  ["glucksmann","Accélérer la production d'armement face au risque de guerre de haute intensité en Europe ; augmenter fortement la réserve opérationnelle.","Poligraph, Place publique (mars 2026)",PGD],
+  ["philippe","Service national obligatoire et universel ; passer de 45 000 à 250 000 réservistes ; au moins 1 % du PIB des pays de l'UE consacré à des armements fabriqués en Europe.","edouardphilippe.fr (nov. 2026)",EPH+"defense"],
+  ["attal","Budget de la défense à 3 % du PIB d'ici 2032, puis 3,5 % en 2035 ; une agence européenne de recherche de défense sur le modèle de la DARPA américaine.","Poligraph, programme de candidature (déc. 2026)",PGD],
+  ["retailleau","« Bouclier constitutionnel » : faire primer, dans certains cas, le droit français sur le droit européen, surtout pour l'immigration et la sécurité.","Public Sénat, 03/09/2026",PS_RET],
+  ["zemmour","Demander avec d'autres pays la division par deux du budget de la Commission européenne ; supprimer l'aide publique au développement.","Poligraph, débat télévisé (sept. 2026)",PGD],
+  ["roussel","Sanctionner les Français qui s'installent dans les colonies israéliennes ; interdire les importations venant des territoires palestiniens occupés.","Poligraph, discours de campagne (août 2026)",PGD],
+  ["lisnard","Réviser l'article 55 de la Constitution pour que la souveraineté populaire prime sur les arrêts de la "+T("cedh","CEDH")+".","LCP, 14/12/2026",LCP_LIS],
+  ["tondelier","Un commandement militaire intégré européen, placé sous la tutelle du Conseil de l'UE.","Les Écologistes, juillet 2026",ECO+"#page=196"]],
+ societe:[["le_pen","Priorité absolue au français, aux mathématiques et à l'histoire de France en primaire ; brevet transformé en examen d'orientation.","Poligraph, programme RN (sept. 2024)",PGE,"old"],
+  ["melenchon","Scolarité obligatoire jusqu'à 18 ans.","Poligraph, L'Avenir en commun (nov. 2026)",PGE],
+  ["glucksmann","Doubler le budget du programme européen de recherche Horizon Europe ; programme « France Libertés » pour faire de la France un refuge pour les scientifiques.","Poligraph, Place publique (mars 2026)",PGE],
+  ["philippe","Salaire des enseignants augmenté de 20 % en moyenne sur le quinquennat ; statut d'école publique autonome pour les établissements volontaires.","edouardphilippe.fr (nov. 2026)",EPH+"ecole"],
+  ["attal","200 € nets de plus par mois pour les enseignants dès 2027 ; moins de 20 élèves par classe en primaire d'ici cinq ans.","attalpresident.fr (2026)",ATP+"urgences/refonder-l-ecole"],
+  ["attal","Interdire le port du voile aux enfants dans l'espace public.","Poligraph, programme Renaissance (2025)",PGSO],
+  ["retailleau","Préciser dans la Constitution la portée du principe de laïcité.","Poligraph, programme de candidature (sept. 2026)",PGSO],
+  ["zemmour","Méthode syllabique, par cœur et calcul mental en primaire ; examen d'entrée en 6e ; abroger la loi Gayssot.","Poligraph, interviews et discours (nov. 2026)",PGE],
+  ["roussel","Loi-cadre contre les violences sexuelles et sexistes, dotée de 3 Md€.","Poligraph, discours de campagne (août 2026)",PGSO],
+  ["lisnard","« Chèque éducation » : un crédit public qui suit l'école choisie par les parents.","LCP, 14/12/2026",LCP_LIS],
+  ["tondelier","Classes de primaire ramenées à 19 élèves en 2032.","Les Écologistes, juillet 2026",ECO+"#page=90"]]
+};
+const GAP_ADD={
+ immig:"Roussel n'a aucune mesure immigration publiée sur Poligraph.",
+ monde:"Lisnard soutient l'indépendance de l'Ukraine, sans mesure chiffrée trouvée.",
+};
+(function(){const inC=new Set(C.map(c=>c[0]));
+ for(const t of THEMES){(MS_ADD[t.id]||[]).forEach(m=>{if(inC.has(m[0]))t.ms.push(m)});
+  if(GAP_ADD[t.id]&&!t.gap)t.gap=GAP_ADD[t.id];}})();
+
+/* État du programme de chaque candidat. st : complet | partiel | aucun | retire (gardé au cas où le candidat reste dans C).
+   docs : où le lire [libellé, url]. note : ce qu'il faut savoir, daté. */
+const PST={complet:["Programme 2027 publié","ok"],partiel:["Programme partiel","old"],aucun:["Pas de programme 2027 écrit","thin"],retire:["Candidature retirée","thin"]};
+const PROG={
+ le_pen:{st:"partiel",note:"Pas encore de programme 2027 complet. Elle a présenté un contre-budget le 6 octobre 2026 (140 Md€ d'économies d'ici 2032). Les autres mesures viennent des programmes RN de 2022 à 2024 (étiquette jaune).",docs:[["Contre-budget (Public Sénat, 06/10/2026)",PS_LP],["RN, 22 mesures",RN22]]},
+ melenchon:{st:"complet",note:"« L'Avenir en commun », programme de La France insoumise, mis à jour le 6 novembre 2026. Les Écologistes ont rallié sa candidature le 13 décembre 2026.",docs:[["L'Avenir en commun (version 2025 archivée)",AEC],["Ses mesures sur Poligraph","https://poligraph.fr/elections/presidentielle-2027"]]},
+ glucksmann:{st:"partiel",note:"Le projet « Acte I » de Place publique (mars 2026) sert de base. Il n'a pas encore publié de programme présidentiel complet à son nom.",docs:[["Place publique, Acte I (PDF)",PL]]},
+ philippe:{st:"complet",note:"Programme complet en ligne, thème par thème, mis à jour le 18 novembre 2026.",docs:[["Le programme sur edouardphilippe.fr",EPH]]},
+ attal:{st:"complet",note:"Programme en quatre priorités en ligne : les urgences, une France puissante, des vies meilleures, une autre présidence.",docs:[["Le programme sur attalpresident.fr",ATP+"urgences"]]},
+ retailleau:{st:"partiel",note:"Pas de document unique : des mesures de candidature (septembre 2026), un plan d'environ 197 Md€ d'économies sur cinq ans (octobre 2026) et des livrets thématiques LR.",docs:[["Réforme constitutionnelle (Public Sénat, 03/09/2026)",PS_RET],["Plan d'économies (Public Sénat, 12/10/2026)","https://www.publicsenat.fr/actualites/politique/presidentielle-2027-bruno-retailleau-sengage-sur-un-plan-deconomies-de-pres-de-200-milliards-deuros-sil-est-elu"]]},
+ zemmour:{st:"aucun",note:"Aucun programme 2027 écrit trouvé. Ses mesures viennent d'interviews et de discours (septembre à décembre 2026), et pour le reste de ses programmes de 2022 et 2024 (étiquette jaune).",docs:[["Ses mesures sur Poligraph",PGI]]},
+ roussel:{st:"partiel",note:"Pas de programme complet : un texte du PCF (décembre 2025), son discours de campagne du 26 août 2026 et des tracts.",docs:[["Discours du 40e congrès du PCF","https://www.pcf.fr/40e_congres_discours_de_cloture_de_fabien_roussel"]]},
+ lisnard:{st:"partiel",note:"Pas encore de programme présidentiel complet : des livrets thématiques de son parti Nouvelle Énergie (santé, agriculture…) et les mesures détaillées à son meeting de Lyon le 13 décembre 2026.",docs:[["Résumé de LCP (14/12/2026)",LCP_LIS],["Livret Santé, Nouvelle Énergie","https://nouvelle-energie-media-prod.s3.fr-par.scw.cloud/media/legacy/2026/05/Livret-Sante-Nouvelle-Energie.pdf"]]},
+ devillepin:{st:"complet",note:"« Réussir à nouveau » : 258 propositions en quatre parties, publiées le 20 novembre 2026 avec sa déclaration de candidature.",docs:[["Le programme sur lafrancehumaniste.fr","https://lafrancehumaniste.fr/programme/reussir-a-nouveau/"],["Résumé de LCP (20/11/2026)",LCP_VIL]]},
+ tondelier:{st:"retire",note:"Retirée le 13 décembre 2026 au profit de Jean-Luc Mélenchon.",docs:[["Programme des Écologistes (juillet 2026)",ECO]]},
+ ruffin:{st:"retire",note:"Retiré le 21 novembre 2026, sans consigne de vote.",docs:[["nouspresident.fr","https://nouspresident.fr/statut-travailleurs-essentiels/"]]}
+};
+
+let PR={c:null};
+function progMeasures(c){return THEMES.map(t=>[t,t.ms.filter(m=>m[0]===c)])}
+function renderProg(){
+ const ids=C.map(c=>c[0]); if(!PR.c||!ids.includes(PR.c))PR.c=ids[0];
+ const pill=c=>{const p=PROG[c];return p?`<span class="tag ${PST[p.st][1]}">${PST[p.st][0]}</span>`:""};
+ const pick=`<div class="pgpick" role="group" aria-label="Candidats">${C.map(([id,n,party])=>{const k=progMeasures(id).reduce((s,[,l])=>s+l.length,0);return `<button class="pgc" data-prog="${id}" aria-pressed="${id===PR.c}"><b>${n}</b><span class="fam">${esc(party)}</span>${pill(id)}<span class="mono pgn">${k} mesure${k>1?"s":""}</span></button>`}).join("")}</div>`;
+ const c=PR.c, p=PROG[c]||{docs:[],note:""}, party=C.find(x=>x[0]===c)[2];
+ const by=progMeasures(c), have=by.filter(([,l])=>l.length), none=by.filter(([,l])=>!l.length);
+ const detail=`<div class="card pgcard"><h3>${NAME[c]} <span class="fam">${esc(party)}</span>${pill(c)}</h3>
+ <p>${p.note}</p>${p.docs.length?`<p class="src">Où le lire : ${p.docs.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join(" · ")}</p>`:""}
+ ${have.map(([t,l])=>`<div class="pgth"><h4>${t.name}</h4><ul>${l.map(m=>`<li>${m[1]}${m[4]==="old"?'<span class="tag old">source 2022-2024</span>':""} <span class="src"><a href="${m[3]}" target="_blank" rel="noopener">${m[2]}</a></span></li>`).join("")}</ul></div>`).join("")}
+ ${none.length?`<p class="src">Aucune mesure trouvée dans les sources lues sur : ${none.map(([t])=>t.name).join(", ")}. Cela ne veut pas dire qu'il n'a rien proposé.</p>`:""}
+ <p><button class="linkbtn" data-progcmp="1">Comparer avec les autres candidats dans l'onglet Thèmes</button></p></div>`;
+ document.getElementById("v-programmes").innerHTML=`<div class="block"><h2>Programmes</h2><p class="lede">Où en est le programme de chaque candidat, et ses mesures phares, thème par thème. Chaque mesure renvoie à sa source : programme officiel quand il existe, sinon Poligraph ou la presse.</p>
+ <div class="legend"><span><span class="tag ok">${PST.complet[0]}</span> document complet</span><span><span class="tag old">${PST.partiel[0]}</span> mesures publiées par morceaux</span><span><span class="tag thin">${PST.aucun[0]}</span> déclarations seulement</span></div></div>${pick}${detail}
+ <p class="note">Les mesures sont résumées à partir des sources citées, au 21 décembre 2026. Les programmes évoluent jusqu'à l'élection : vérifie la source avant de citer un candidat.</p>`;
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-prog]");if(b){PR.c=b.dataset.prog;renderProg();return}
+ if(e.target.closest("[data-progcmp]")){show("themes");window.scrollTo&&window.scrollTo(0,0)}
+});
 
 </script>
 </body>

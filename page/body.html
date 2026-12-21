@@ -3,13 +3,14 @@
 <header class="top">
   <div>
     <h1>Boussole 2027</h1>
-    <p class="lede">Les 10 candidats en tête des sondages, comparés sur 100 questions. Tu te positionnes, tu pondères les thèmes, et la page calcule où tu te situes. Clique sur un candidat pour voir les sources de sa position. Les mots soulignés en pointillé s'expliquent au clic.</p>
+    <p class="lede">10 candidats déclarés, choisis d'après les sondages, comparés sur 100 questions. Tu te positionnes, tu pondères les thèmes, et la page calcule où tu te situes. Clique sur un candidat pour voir les sources de sa position. Les mots soulignés en pointillé s'expliquent au clic.</p>
   </div>
   <div class="stamp" id="stamp">1er tour : 18 avril 2027<br>2nd tour : 2 mai 2027</div>
 </header>
 
 <nav class="tabs" role="tablist">
   <button role="tab" data-v="cartes" aria-selected="true">Cartes</button>
+  <button role="tab" data-v="programmes" aria-selected="false">Programmes</button>
   <button role="tab" data-v="themes" aria-selected="false">Thèmes</button>
   <button role="tab" data-v="affinite" aria-selected="false">Mon affinité</button>
   <button role="tab" data-v="duel" aria-selected="false">Face à face</button>
@@ -21,6 +22,7 @@
 </nav>
 
 <section class="view" id="v-cartes"><p class="loading">Chargement des données…</p></section>
+<section class="view" id="v-programmes" hidden></section>
 <section class="view" id="v-themes" hidden></section>
 <section class="view" id="v-affinite" hidden></section>
 <section class="view" id="v-duel" hidden></section>

@@ -18,7 +18,7 @@ MEMBERS = {"197694": "glucksmann", "131580": "bardella"}  # id HowTheyVote -> id
 # libellé court du parti national (données HowTheyVote) -> candidat lié
 DELEG = {"RN": "le_pen", "LFI": "melenchon", "Place publique": "glucksmann", "Hor": "philippe",
          "Ren": "attal", "EM": "attal", "LaREM/MoDEM": "attal", "Les Républicains": "retailleau",
-         "R": "zemmour", "Europe Écologie": "tondelier", "Les Écologistes": "tondelier"}
+         "R": "zemmour"}
 POS = {"FOR": 1, "AGAINST": -1, "ABSTENTION": 0}
 
 # code de sujet OEIL (préfixe le plus long d'abord) -> thème de la page

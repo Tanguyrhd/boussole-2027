@@ -227,4 +227,16 @@ table.mx td.mx-self{background:var(--mid);color:var(--muted)}
 @keyframes cmIn{from{transform:scale(.85) translateY(20px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.cm-box{animation:none}.seat{transition:none}}
 body.cm-on{overflow:hidden}
+/* Programmes */
+.pgpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:0 0 16px}
+.pgc{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.pgc .tag{margin-left:0}
+.pgc[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.pgc:focus-visible{outline:2px solid var(--accent)}
+.pgn{color:var(--muted);font-size:.75rem}
+.pgcard h3 .fam{margin-left:6px}
+.pgth{margin-top:14px}
+.pgth h4{font-size:1rem;margin-bottom:4px}
+.pgth ul{margin:0;padding-left:20px}
+.pgth li{margin:4px 0}
 </style>
