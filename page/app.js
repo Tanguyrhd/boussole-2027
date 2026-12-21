@@ -129,11 +129,13 @@ function renderThemes(){
 
 /* Mon affinité : bloc en tête de « Comparer > Thème par thème », recalculé à chaque réponse. */
 let affOpen=false, affMob=false;
+/* Score d'affinité : même calcul partout (Me situer, arrivée du parcours). Renvoie [[ligne de C, score 0-1 ou null], …] du plus proche au plus éloigné. */
+function affinity(){const res=C.map(c=>{let num=0,den=0;Q.forEach(q=>{const u=S.a[q.qid],w=S.w[q.theme]??2,p=q.pos[c[0]];if(u===undefined||w===0||p==null)return;num+=w*(4-Math.abs(u-p));den+=w*4});return [c,den?num/den:null]});
+ return res.sort((a,b)=>(b[1]??-1)-(a[1]??-1))}
+const nAnswered=()=>Object.keys(S.a).filter(k=>Q.some(q=>q.qid===k)).length;
 function renderAff(){
  const box=document.getElementById("aff-box");if(!box)return;
- const res=C.map(c=>{let num=0,den=0;Q.forEach(q=>{const u=S.a[q.qid],w=S.w[q.theme]??2,p=q.pos[c[0]];if(u===undefined||w===0||p==null)return;num+=w*(4-Math.abs(u-p));den+=w*4});return [c,den?num/den:null]});
- const n=Object.keys(S.a).filter(k=>Q.some(q=>q.qid===k)).length;
- res.sort((a,b)=>(b[1]??-1)-(a[1]??-1));
+ const res=affinity(), n=nAnswered();
  const pct=s=>s===null?"—":Math.round(s*100)+" %";
  /* barre résumée, visible seulement sur mobile (le panneau y est replié en bas de l'écran) */
  const mob=`<button class="aff-mob" id="aff-mob" aria-expanded="${affMob}"><span><b>Mon classement</b> · ${n} réponse${n>1?"s":""}</span><span>${n?`${res[0][0][1]} ${pct(res[0][1])}`:"réponds à une question"} ${affMob?"▾":"▴"}</span></button>`;
@@ -479,19 +481,31 @@ const NAV=[
  {g:"votes",v:[["votes","Votes"]]},
  {g:"probite",v:[["justice","Justice"],["factchecks","Fact-checks"],["controverses","Controverses"]]}];
 const VALIAS={programmes:"cartes",affinite:"themes"};
-const VIEWS=[...NAV.flatMap(n=>n.v.map(x=>x[0])),"methode"];
+const VIEWS=[...NAV.flatMap(n=>n.v.map(x=>x[0])),"methode","accueil","fiche"];
 const lastSub={};
-function show(v){
- v=VALIAS[v]||v;if(!VIEWS.includes(v))return;
- const grp=NAV.find(n=>n.v.some(x=>x[0]===v));if(grp)lastSub[grp.g]=v;
- document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",!!grp&&b.dataset.g===grp.g));
+/* Accueil = parcours (adresse sans #). Une fiche candidat a sa propre adresse : #fiche-<id>.
+   Chaque changement de vue entre dans l'historique, pour que le bouton Retour du navigateur marche. */
+function show(v,push=true){
+ v=VALIAS[v]||v||"accueil";
+ const fc=v.startsWith("fiche-")?v.slice(6):null;if(fc&&!CORD.includes(fc))return;
+ const base=fc?"fiche":v;if(!VIEWS.includes(base))return;
+ if(fc)renderFiche(fc);
+ const grp=fc?NAV[0]:NAV.find(n=>n.v.some(x=>x[0]===v));if(grp&&!fc)lastSub[grp.g]=v;
+ document.querySelectorAll("nav.tabs button[data-g]").forEach(b=>b.setAttribute("aria-selected",!!grp&&b.dataset.g===grp.g));
+ document.querySelectorAll("nav.tabs [data-goview=methode]").forEach(b=>b.setAttribute("aria-selected",v==="methode"));
+ document.querySelector("header.top").classList.remove("open");
  const sub=document.getElementById("gsub");
  if(grp&&grp.v.length>1){sub.hidden=false;sub.classList.toggle("described",grp.v.some(x=>x[2]));sub.innerHTML=grp.v.map(([id,t,d])=>`<button role="tab" data-v="${id}" aria-selected="${id===v}"><b>${t}</b>${d?`<span>${d}</span>`:""}</button>`).join("")}
  else{sub.hidden=true;sub.innerHTML=""}
- document.querySelectorAll("section.view").forEach(s=>s.hidden=s.id!=="v-"+v);
- if(history.replaceState)history.replaceState(null,"","#"+v);
+ document.querySelectorAll("section.view").forEach(s=>s.hidden=s.id!=="v-"+base);
+ const url=v==="accueil"?location.pathname+location.search:"#"+v;
+ if(push&&history.pushState&&(location.hash||"#accueil")!=="#"+v)history.pushState(null,"",url);
+ document.body.classList.toggle("home",v==="accueil");if(v==="accueil"&&typeof parcoursBuild==="function"){parcoursRefresh();requestAnimationFrame(parcoursBuild)}
  if(v==="votes")renderEP();if(v==="duel")renderDuel()}
-document.querySelector("nav.tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-g]");if(!b)return;const grp=NAV.find(n=>n.g===b.dataset.g);show(lastSub[grp.g]||grp.v[0][0])});
+document.querySelector("nav.tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-g]");if(!b)return;const grp=NAV.find(n=>n.g===b.dataset.g);show(lastSub[grp.g]||grp.v[0][0]);window.scrollTo&&window.scrollTo(0,0)});
+document.getElementById("burger").addEventListener("click",()=>{const h=document.querySelector("header.top");h.classList.toggle("open");document.getElementById("burger").setAttribute("aria-expanded",h.classList.contains("open"))});
+document.addEventListener("click",e=>{const a=e.target.closest("[data-home]");if(a){e.preventDefault();show("accueil");window.scrollTo&&window.scrollTo(0,0)}});
+addEventListener("popstate",()=>show((location.hash||"").slice(1)||"accueil",false));
 document.getElementById("gsub").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(b)show(b.dataset.v)});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-goview]");if(b){show(b.dataset.goview);window.scrollTo&&window.scrollTo(0,0)}});
 
@@ -515,12 +529,9 @@ document.addEventListener("change",e=>{const id=e.target.id,v=e.target.value;
  if(id.startsWith("ff-")){FF[id.slice(3)]=v;renderFC()}
  if(id.startsWith("pv-")&&id!=="pv-q"){PV[id.slice(3)]=v;PV.n=20;renderEP()}
  if(id.startsWith("du-")){DU[id.slice(3)]=v;renderDuel()}
- if(id==="cm-filtre"){CM.filtre=v;renderCartes()}});
+ });
 let epT;document.addEventListener("input",e=>{if(e.target.id==="pv-q"){clearTimeout(epT);const v=e.target.value;epT=setTimeout(()=>{PV.q=v;PV.n=20;renderEP();const i=document.getElementById("pv-q");if(i){i.focus();i.setSelectionRange(v.length,v.length)}},250)}});
 document.addEventListener("click",e=>{
- const cf=e.target.closest("[data-cflip]");if(cf){const c=cf.dataset.cflip;CM.flip[c]=!CM.flip[c];const el=cf.closest(".ccardx");if(el)el.classList.toggle("flipped",CM.flip[c]);return}
- if(e.target.closest("[data-cgo]")&&CM.open)closeCard();
- const cmo=e.target.closest("[data-cmode]");if(cmo){CM.mode=cmo.dataset.cmode;renderCartes();return}
  const cg=e.target.closest("[data-cgo]");if(cg){const c=cg.dataset.c,v=cg.dataset.cgo;
   if(v==="duel"){DU={...DU,a:c,b:DU.b===c?DU.a:DU.b,open:null};renderDuel();show("duel")}
   else if(v==="justice"){show("justice");const d=document.getElementById("jc-"+c);if(d){d.open=true;d.scrollIntoView()}}
@@ -545,7 +556,7 @@ document.addEventListener("click",e=>{
 
 Promise.all(["questions","affaires","factchecks","meta","europarl","an"].map(n=>fetch(`data/${n}.json`).then(r=>{if(!r.ok)throw new Error(n);return r.json()})))
 .then(([q,a,f,m,ep,an])=>{Q=q;AFF=a;FC=f;META=m;EP=ep;AN=an;
- document.getElementById("stamp").innerHTML=`Données du ${esc(m.built_at)}<br>1er tour : 18 avril 2027<br>2nd tour : 2 mai 2027`;
- renderCartes();renderThemes();renderEP();renderJustice();renderFC();renderContro();renderMethode();
- const h0=(location.hash||"").slice(1);if(h0)show(h0);})
-.catch(err=>{document.getElementById("v-themes").innerHTML=`<p class="note">Les données n'ont pas pu être chargées (${esc(err.message)}). Recharge la page ; si le problème persiste, les fichiers de données manquent dans la publication.</p>`});
+ document.getElementById("stamp").textContent=`Données du ${m.built_at}.`;
+ renderCartes();renderThemes();renderEP();renderJustice();renderFC();renderContro();renderMethode();renderParcours();
+ show((location.hash||"").slice(1)||"accueil",false);})
+.catch(err=>{document.getElementById("v-accueil").hidden=true;document.getElementById("v-themes").hidden=false;document.getElementById("v-themes").innerHTML=`<p class="note">Les données n'ont pas pu être chargées (${esc(err.message)}). Recharge la page ; si le problème persiste, les fichiers de données manquent dans la publication.</p>`});

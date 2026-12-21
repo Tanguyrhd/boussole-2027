@@ -1,22 +1,24 @@
-
-<div class="wrap">
 <header class="top">
-  <div>
-    <h1>Boussole 2027</h1>
-    <p class="lede">10 candidats déclarés, choisis d'après les sondages. <b>Candidats</b> : qui ils sont et ce qu'ils proposent. <b>Comparer</b> : 100 questions où tu te positionnes, et la page calcule de qui tu es proche. <b>Votes</b> : ce que leurs partis votent vraiment. <b>Probité</b> : affaires judiciaires et fact-checks. Les mots soulignés en pointillé s'expliquent au clic.</p>
-  </div>
-  <div class="stamp" id="stamp">1er tour : 18 avril 2027<br>2nd tour : 2 mai 2027</div>
+ <div class="hwrap">
+  <a class="logo" href="./" data-home="1" aria-label="Boussole 2027, accueil"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 4.5l3.2 8.5-3.2 8.5-3.2-8.5z" fill="currentColor"/><path d="M13 4.5l3.2 8.5h-6.4z" fill="#ff6b35"/></svg><span>Boussole 2027</span></a>
+  <nav class="tabs" aria-label="Rubriques">
+   <button data-g="candidats" aria-selected="false">Candidats</button>
+   <button data-g="comparer" aria-selected="false">Comparer</button>
+   <button data-g="votes" aria-selected="false">Votes</button>
+   <button data-g="probite" aria-selected="false">Probité</button>
+   <button data-goview="methode" aria-selected="false">Méthode</button>
+  </nav>
+  <button class="btn hcta" data-goview="themes">Faire le test</button>
+  <button class="burger" id="burger" aria-expanded="false" aria-label="Menu">Menu</button>
+ </div>
 </header>
 
-<nav class="tabs" role="tablist">
-  <button role="tab" data-g="candidats" aria-selected="true">Candidats</button>
-  <button role="tab" data-g="comparer" aria-selected="false">Comparer</button>
-  <button role="tab" data-g="votes" aria-selected="false">Votes</button>
-  <button role="tab" data-g="probite" aria-selected="false">Probité</button>
-</nav>
-<div class="subnav gsub" id="gsub" role="tablist" hidden></div>
+<section class="view" id="v-accueil"><p class="loading wrap">Chargement des données…</p></section>
 
-<section class="view" id="v-cartes"><p class="loading">Chargement des données…</p></section>
+<div class="wrap">
+<div class="subnav gsub" id="gsub" role="tablist" hidden></div>
+<section class="view" id="v-cartes" hidden></section>
+<section class="view" id="v-fiche" hidden></section>
 <section class="view" id="v-themes" hidden></section>
 <section class="view" id="v-duel" hidden></section>
 <section class="view" id="v-votes" hidden><div class="stackv" id="votes-ep"></div></section>
@@ -24,7 +26,8 @@
 <section class="view" id="v-factchecks" hidden></section>
 <section class="view" id="v-controverses" hidden></section>
 <section class="view" id="v-methode" hidden></section>
-<p class="footlinks src"><button class="linkbtn" data-goview="methode">Méthode et sources</button> : d'où viennent les données, comment elles sont traitées, et ce que ce site ne sait pas faire.</p>
+<p class="footlinks src"><button class="linkbtn" data-goview="methode">Méthode et sources</button> : d'où viennent les données, comment elles sont traitées, et ce que ce site ne sait pas faire. <span id="stamp"></span> 1er tour le 18 avril 2027, 2nd tour le 2 mai 2027.</p>
 </div>
+<div class="pmap" id="pmap" aria-label="Étapes du parcours"></div>
 
 <div id="pop" hidden role="dialog" aria-live="polite"><button class="x" aria-label="Fermer">×</button><h4></h4><p class="def"></p><p class="why"></p></div>

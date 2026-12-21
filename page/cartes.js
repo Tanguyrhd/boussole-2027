@@ -128,7 +128,7 @@ const PMETA={
  zemmour:{p:"Reconquête",col:"#1b2a4a",fam:"Extrême droite"}
 };
 const CORD=["melenchon","roussel","glucksmann","devillepin","attal","philippe","lisnard","retailleau","le_pen","zemmour"];
-let CM={mode:"cand",flip:{},filtre:"all"};
+
 function axisScore(c,ax){let s=0,n=0;for(const [q,o] of Object.entries(ax.q)){const qq=Q.find(x=>x.qid===q);if(!qq)continue;const p=qq.pos[c];if(p==null)continue;s+=p*o;n++}return n?[s/(2*n),n]:[null,0]}
 function cardData(c){
  const mean=q=>{const v=CORD.map(x=>q.pos[x]).filter(v=>v!=null);return v.reduce((a,b)=>a+b,0)/v.length};
@@ -150,79 +150,50 @@ function partyVotes(c){const out=[];for(const ch of ["an","ep"]){if(!PARTY[c]||!
   const l=pAvail(ch).filter(x=>x!==c).map(x=>[x,...pAgree(c,x,ch,"all")]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]);
   if(l.length)out.push(`<li><b>${ch==="an"?"À l'Assemblée":"Au Parlement européen"}</b> : vote le plus souvent avec ${PARTY[l[0][0]][ch]} (${Math.round(l[0][1]*100)} %), le moins avec ${PARTY[l[l.length-1][0]][ch]} (${Math.round(l[l.length-1][1]*100)} %).</li>`)}
  return out.join("")}
-function cardHTML(c){
- const pm=PMETA[c], d=cardData(c), party=CM.mode==="parti", flipped=!!CM.flip[c];
- const ini=NAME[c].split(/[\s-]/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
- /* 5 changements, au plus 2 par thème, pour donner une vue d'ensemble */
+/* Les 5 changements d'un candidat, au plus 2 par thème, rangés dans l'ordre des thèmes du site (même règle pour tous). */
+function topChanges(c){const d=cardData(c);
  const pool=d.rupt.length>=3?d.rupt:d.rupt.concat(d.soft.map(x=>[x[0]+" (plutôt)",x[1],x[2]]));
  const per={},top=[];for(const r of pool){const t=r[1].theme;if((per[t]||0)>=2)continue;per[t]=(per[t]||0)+1;top.push(r);if(top.length===5)break}
- /* même ordre sur toutes les cartes : l'ordre des thèmes du site */
  const TO=THEMES.map(t=>t.id);top.sort((a,b)=>TO.indexOf(a[1].theme)-TO.indexOf(b[1].theme)||a[1].n-b[1].n);
- const dv=(typeof DITVOTE!=="undefined"?DITVOTE.filter(x=>x.cand===c).length:0);
- const front=`<div class="cface cfront">
-  <div class="chead" style="background:${pm.col}"><span class="cini">${party?esc(PARTY[c]&&(PARTY[c].an||PARTY[c].ep)||pm.p).slice(0,3):ini}</span><div><div class="cname">${party?esc(pm.p):NAME[c]}</div><div class="csub">${party?"candidat : "+NAME[c]:esc(pm.p)}</div></div></div>
-  <div class="cfam"><span>${esc(pm.fam)}</span><span class="mono" title="Questions où il veut un changement fort par rapport à aujourd'hui">${d.rupt.length} changement${d.rupt.length>1?"s":""} fort${d.rupt.length>1?"s":""}</span></div>
-  <div class="cgauges">${AXES.map(ax=>gauge(c,ax)).join("")}</div>
-  <div class="csec"><div class="cst">Ce qui changerait</div><ul class="clist">${top.map(([l,q])=>`<li><span class="cth">${THNAME[q.theme]}</span>${esc(l)}</li>`).join("")}</ul></div>
-  <button class="cflip" data-cflip="${c}">Retourner la carte ↻</button></div>`;
- const ms=measuresOf(c);
- const back=`<div class="cface cback">
-  <div class="chead slim" style="background:${pm.col}"><div class="cname">${party?esc(pm.p):NAME[c]}</div></div>
-  ${ms.length?`<div class="csec"><div class="cst">Mesures phares</div><ul class="clist small">${ms.map(([t,m])=>`<li><span class="cth">${esc(t)}</span>${m[1]} <a class="src" href="${m[3]}" target="_blank" rel="noopener">source</a></li>`).join("")}</ul></div>`:""}
-  ${d.keep.length?`<div class="csec"><div class="cst">Ce qu'il garderait</div><ul class="clist small">${d.keep.slice(0,3).map(([l])=>`<li>${esc(l)}</li>`).join("")}</ul></div>`:""}
-  <div class="csec"><div class="cst">${party?"Comment le parti vote":"Comment vote son parti"}</div><ul class="clist small">${partyVotes(c)||"<li>Pas de groupe au Parlement.</li>"}${dv?`<li>${dv} cas « Dit / a voté » publié${dv>1?"s":""}.</li>`:""}</ul></div>
-  <div class="clinks"><button class="linkbtn" data-cgo="duel" data-c="${c}">Face à face</button><button class="linkbtn" data-cgo="justice" data-c="${c}">Justice</button><button class="linkbtn" data-cgo="factchecks" data-c="${c}">Fact-checks</button></div>
-  <button class="cflip" data-cflip="${c}">Retourner la carte ↻</button></div>`;
- return `<article class="ccardx${flipped?" flipped":""}" style="--pc:${pm.col}" aria-label="Carte ${NAME[c]}"><div class="cinner">${front}${back}</div></article>`;
-}
-/* Hémicycle : les candidats assis de la gauche vers la droite (un angle par rang), sur deux rangées alternées ; un clic ouvre la carte en grand. */
-const SEATS=(()=>{const pts=[];
- const N=CORD.length;for(let i=0;i<N;i++){const t=Math.PI*(1-(i+0.5)/N),r=i%2?0.72:1;pts.push({x:50+44*r*Math.cos(t),y:94-84*r*Math.sin(t),t})} /* angle = rang gauche-droite ; rangées alternées pour éviter les chevauchements */
- pts.sort((a,b)=>b.t-a.t); /* de gauche à droite, toutes rangées confondues */
- const out={};CORD.forEach((c,i)=>out[c]=pts[i]);return out})();
-function seatHTML(c){const pm=PMETA[c],p=SEATS[c],party=CM.mode==="parti";
- const ini=NAME[c].split(/[\s-]/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
- return `<button class="seat" data-copen="${c}" style="left:${p.x}%;top:${p.y}%;--pc:${pm.col}" aria-label="Ouvrir la carte de ${NAME[c]}">
-  <span class="seat-h"><span class="seat-i">${ini}</span></span><span class="seat-n">${party?esc(PARTY[c]&&(PARTY[c].an||PARTY[c].ep)||pm.p):NAME[c]}</span><span class="seat-p">${esc(party?NAME[c]:pm.p)}</span></button>`}
-function openCard(c){CM.open=c;CM.flip[c]=false;
- let m=document.getElementById("cmodal");if(!m){m=document.createElement("div");m.id="cmodal";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");document.body.appendChild(m)}
- const i=CORD.indexOf(c),prev=CORD[(i+9)%10],next=CORD[(i+1)%10];
- m.innerHTML=`<div class="cm-back" data-cclose="1"></div><div class="cm-box"><button class="cm-x" data-cclose="1" aria-label="Fermer">×</button>${cardHTML(c)}
-  <div class="cm-nav"><button class="cm-arrow" data-copen="${prev}" aria-label="Carte précédente">‹ ${NAME[prev]}</button><button class="cm-arrow" data-copen="${next}" aria-label="Carte suivante">${NAME[next]} ›</button></div>${progHTML(c)}</div>`;
- m.hidden=false;document.body.classList.add("cm-on");const b=m.querySelector(".cflip");if(b)b.focus()}
-function closeCard(){const m=document.getElementById("cmodal");if(m)m.hidden=true;document.body.classList.remove("cm-on");
- const s=CM.open&&document.querySelector(`.seat[data-copen="${CM.open}"]`);CM.open=null;if(s)s.focus()}
-document.addEventListener("click",e=>{const o=e.target.closest("[data-copen]");if(o){openCard(o.dataset.copen);return}if(e.target.closest("[data-cclose]")){closeCard();return}});
-document.addEventListener("keydown",e=>{if(!CM.open)return;if(e.key==="Escape")closeCard();
- if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const i=CORD.indexOf(CM.open);openCard(CORD[(i+(e.key==="ArrowRight"?1:9))%10])}});
-const HEMI_SVG=`<svg class="hemi-svg" viewBox="0 0 200 108" preserveAspectRatio="none" aria-hidden="true">
-<defs><radialGradient id="hf" cx="50%" cy="100%" r="60%"><stop offset="0" stop-color="#eef3fb"/><stop offset="1" stop-color="#f6f1ea"/></radialGradient></defs>
-<path d="M-4,104 A104,104 0 0 1 204,104 Z" fill="url(#hf)" stroke="#e2d8ca" stroke-width=".6"/>
-<path d="M66,104 A34,34 0 0 1 134,104" fill="none" stroke="#e9dfd2" stroke-width="7" stroke-linecap="butt"/><path d="M66,104 A34,34 0 0 1 134,104" fill="none" stroke="#d8cbb9" stroke-width="5" stroke-dasharray="4.73 2.90"/><path d="M56,104 A44,44 0 0 1 144,104" fill="none" stroke="#e9dfd2" stroke-width="7" stroke-linecap="butt"/><path d="M56,104 A44,44 0 0 1 144,104" fill="none" stroke="#d8cbb9" stroke-width="5" stroke-dasharray="4.51 2.76"/><path d="M46,104 A54,54 0 0 1 154,104" fill="none" stroke="#e9dfd2" stroke-width="7" stroke-linecap="butt"/><path d="M46,104 A54,54 0 0 1 154,104" fill="none" stroke="#d8cbb9" stroke-width="5" stroke-dasharray="4.38 2.69"/><path d="M36,104 A64,64 0 0 1 164,104" fill="none" stroke="#e9dfd2" stroke-width="7" stroke-linecap="butt"/><path d="M36,104 A64,64 0 0 1 164,104" fill="none" stroke="#d8cbb9" stroke-width="5" stroke-dasharray="4.30 2.63"/><path d="M26,104 A74,74 0 0 1 174,104" fill="none" stroke="#e9dfd2" stroke-width="7" stroke-linecap="butt"/><path d="M26,104 A74,74 0 0 1 174,104" fill="none" stroke="#d8cbb9" stroke-width="5" stroke-dasharray="4.24 2.60"/><path d="M16,104 A84,84 0 0 1 184,104" fill="none" stroke="#e9dfd2" stroke-width="7" stroke-linecap="butt"/><path d="M16,104 A84,84 0 0 1 184,104" fill="none" stroke="#d8cbb9" stroke-width="5" stroke-dasharray="4.20 2.57"/><path d="M6,104 A94,94 0 0 1 194,104" fill="none" stroke="#e9dfd2" stroke-width="7" stroke-linecap="butt"/><path d="M6,104 A94,94 0 0 1 194,104" fill="none" stroke="#d8cbb9" stroke-width="5" stroke-dasharray="4.16 2.55"/><line x1="125.1" y1="89.5" x2="187.5" y2="53.5" stroke="#faf6f1" stroke-width="3.2"/><line x1="114.5" y1="78.9" x2="150.5" y2="16.5" stroke="#faf6f1" stroke-width="3.2"/><line x1="100.0" y1="75.0" x2="100.0" y2="3.0" stroke="#faf6f1" stroke-width="3.2"/><line x1="85.5" y1="78.9" x2="49.5" y2="16.5" stroke="#faf6f1" stroke-width="3.2"/><line x1="74.9" y1="89.5" x2="12.5" y2="53.5" stroke="#faf6f1" stroke-width="3.2"/>
-<path d="M73,104 A27,27 0 0 1 127,104 Z" fill="#e6eef9"/>
-<rect x="87" y="93" width="26" height="8" rx="1.5" fill="#c9d6ea"/><rect x="93" y="87" width="14" height="6" rx="1.2" fill="#b3c4e0"/>
-<rect x="95" y="101" width="10" height="3" fill="#c9d6ea"/>
-<text x="100" y="84.5" text-anchor="middle" font-size="3.4" fill="#8a97ab" font-family="IBM Plex Mono,monospace">perchoir</text>
-</svg>`;
-/* Zones de l'hémicycle : familles politiques, contiguës dans CORD. Les limites tombent entre deux sièges. */
-const ZONES=[["Gauche radicale","#b0122b",["melenchon"]],["Gauche","#f08aa8",["roussel","glucksmann"]],
- ["Centre","#e2b424",["devillepin","attal","philippe"]],["Droite","#3f73c4",["lisnard","retailleau"]],["Extrême droite","#6b4423",["le_pen","zemmour"]]];
-function zonesSVG(){const N=CORD.length,R=106,pt=a=>`${(100+R*Math.cos(a)).toFixed(2)},${(104-R*Math.sin(a)).toFixed(2)}`;
- return ZONES.map(([,col,cs])=>{const idx=cs.map(c=>CORD.indexOf(c)).filter(i=>i>=0);if(!idx.length)return "";
-  const a0=Math.PI*(1-Math.min(...idx)/N),a1=Math.PI*(1-(Math.max(...idx)+1)/N);
-  return `<path d="M100,104 L${pt(a0)} A${R},${R} 0 0 1 ${pt(a1)} Z" fill="${col}" fill-opacity=".2"/>`}).join("")}
-const zonesLegend=()=>ZONES.filter(z=>z[2].some(c=>CORD.includes(c))).map(([t,col])=>`<span><i style="background:${col}"></i>${t}</span>`).join("");
+ return top.map(([l,q])=>[THNAME[q.theme],l])}
+const ALPHA=()=>CORD.slice().sort((a,b)=>NAME[a].localeCompare(NAME[b],"fr"));
+const METHODE_FICHE=`<details class="block"><summary class="src">Comment les fiches sont calculées</summary>
+ <p class="src"><b>Ce qui changerait</b> : parmi les 100 questions MonVote2027, celles où le candidat est « tout à fait pour » un changement par rapport à la situation actuelle (telle que décrite par MonVote), ou « tout à fait contre » ce qui existe déjà. On affiche les 5 où il se distingue le plus des autres candidats, avec au plus 2 par thème, puis rangées dans le même ordre de thèmes sur toutes les fiches. S'il en a moins de 3, on complète avec ses positions « plutôt pour » (marquées). Les libellés reprennent les phrases MonVote en version courte.</p>
+ <p class="src"><b>Positions</b> : moyenne de ses positions sur un groupe de questions (liste dans le code source), de la même façon pour tous. Le trait du milieu = position neutre. Une jauge résume une tendance, pas un programme.</p>
+ <p class="src"><b>Famille politique</b> : classification courante en science politique et dans la presse. Le classement du RN à l'extrême droite par le ministère de l'Intérieur a été validé par le Conseil d'État en 2024. Villepin, qui se dit transversal, est placé au centre d'après ses positions.</p>
+ <p class="src"><b>Ordre gauche-droite</b> (page d'accueil) : ordre habituel de la science politique. Pour Lisnard et Villepin, candidats sans place établie, l'ordre suit leurs positions moyennes sur les six axes : Villepin entre Glucksmann et Attal, Lisnard entre Philippe et Retailleau. Ce n'est pas un classement des candidats.</p></details>`;
+/* Page « Candidats » : la liste, par ordre alphabétique ; chaque nom ouvre la fiche. */
 function renderCartes(){
- document.getElementById("v-cartes").innerHTML=`<div class="block"><h2>Les candidats, à leur place</h2>
- <p class="lede">Chaque candidat est assis comme dans l'hémicycle, de la gauche vers la droite. Touche une place pour ouvrir sa fiche : ce qu'il ou elle changerait, où il ou elle se situe sur six grandes questions, puis son programme détaillé.</p>
- <div class="filters"><div class="fctl"><span class="mono">Afficher</span><div class="seg" role="group">${[["cand","Candidats"],["parti","Partis"]].map(([v,t])=>`<button data-cmode="${v}" aria-pressed="${CM.mode===v}">${t}</button>`).join("")}</div></div></div></div>
- <div class="hemi" role="group" aria-label="Hémicycle des candidats">`+HEMI_SVG.replace('<path d="M73,104',zonesSVG()+'<path d="M73,104')+`${CORD.map(seatHTML).join("")}<div class="hemi-lab">${zonesLegend()}</div></div>
- ${progStrip()}
- <details class="block"><summary class="src">Comment les cartes sont calculées</summary>
- <p class="src"><b>Placement</b> : ordre gauche-droite habituel de la science politique, avec la famille politique indiquée sur chaque carte. Pour Lisnard et Villepin, candidats sans place établie, l'ordre suit leurs positions moyennes sur les six axes des cartes : Villepin entre Glucksmann et Attal, Lisnard entre Philippe et Retailleau. Ce n'est pas un classement des candidats.</p>
- <p class="src"><b>Ce qui changerait</b> : parmi les 100 questions MonVote2027, celles où le candidat est « tout à fait pour » un changement par rapport à la situation actuelle (telle que décrite par MonVote), ou « tout à fait contre » ce qui existe déjà. On affiche les 5 où il se distingue le plus des autres candidats, avec au plus 2 par thème, puis rangées dans le même ordre de thèmes sur toutes les cartes. S'il en a moins de 3, on complète avec ses positions « plutôt pour » (marquées). Les libellés reprennent les phrases MonVote en version courte.</p>
- <p class="src"><b>Jauges</b> : moyenne de ses positions sur un groupe de questions (liste dans le code source), de la même façon pour tous. Le trait du milieu = position neutre. Une jauge résume une tendance, pas un programme.</p>
- <p class="src"><b>Famille politique</b> : classification courante en science politique et dans la presse. Le classement du RN à l'extrême droite par le ministère de l'Intérieur a été validé par le Conseil d'État en 2024. Les zones de couleur de l'hémicycle regroupent ces familles en cinq blocs ; Villepin, qui se dit transversal, est placé au centre d'après ses positions.</p>
- <p class="src"><b>Partis</b> : la carte reprend les positions du candidat (le programme du parti pour 2027) et ajoute la façon dont son groupe vote réellement.</p></details>`;
- if(CM.open)openCard(CM.open);
+ document.getElementById("v-cartes").innerHTML=`<div class="block"><h1 class="ptitle">Les candidats</h1>
+ <p class="lede">Dix candidats déclarés, retenus d'après les sondages, par ordre alphabétique. Chaque fiche réunit ses positions, ce qu'il ou elle changerait, son programme, les votes de son parti et les affaires le concernant.</p></div>
+ <div class="clist2">${ALPHA().map(c=>{const p=PROG[c],k=progMeasures(c).reduce((s,[,l])=>s+l.length,0);return `<a class="crow" href="#fiche-${c}" data-copen="${c}"><b>${NAME[c]}</b><span class="cp">${esc(PMETA[c].p)}</span><span class="cf">${esc(PMETA[c].fam)}</span><span class="cs">${p?PST[p.st][0]:""} · ${k} mesure${k>1?"s":""}</span></a>`}).join("")}</div>
+ ${METHODE_FICHE}`;
 }
+/* Fiche candidat : une page à elle, avec un sommaire. */
+function ficheHTML(c){
+ const pm=PMETA[c], d=cardData(c), ms=measuresOf(c), dv=(typeof DITVOTE!=="undefined"?DITVOTE.filter(x=>x.cand===c).length:0);
+ const al=ALPHA(), i=al.indexOf(c), prev=al[(i+al.length-1)%al.length], next=al[(i+1)%al.length];
+ const toc=[["f-pos","Positions"],["f-chg","Ce qui changerait"],["f-prog","Programme"],["f-vote","Votes de son parti"],["f-prob","Probité"]];
+ return `<p class="crumb"><a href="#cartes" data-goview="cartes">Candidats</a> › ${NAME[c]}</p>
+ <div class="fhead"><div><h1 class="ptitle">${NAME[c]}</h1><p class="lede">${esc(pm.p)} · ${esc(pm.fam)}</p></div>
+ <div class="fbtns"><button class="btn ghost" data-cgo="duel" data-c="${c}">Comparer à un autre candidat</button></div></div>
+ <div class="fgrid"><nav class="ftoc" aria-label="Sommaire de la fiche">${toc.map(([id,t])=>`<a href="#${id}" data-fto="${id}">${t}</a>`).join("")}</nav>
+ <div class="fmain">
+ <section id="f-pos"><h2>Positions sur six grandes questions</h2><div class="cgauges">${AXES.map(ax=>gauge(c,ax)).join("")}</div>
+  <p class="src">${d.rupt.length} question${d.rupt.length>1?"s":""} sur 100 où il ou elle veut un changement fort par rapport à aujourd'hui.</p></section>
+ <section id="f-chg"><h2>Ce qui changerait</h2><ul class="flist">${topChanges(c).map(([t,l])=>`<li><span class="cth">${t}</span>${esc(l)}</li>`).join("")}</ul>
+  ${d.keep.length?`<h3>Ce qu'il ou elle garderait</h3><ul class="flist">${d.keep.slice(0,3).map(([l,q])=>`<li><span class="cth">${THNAME[q.theme]}</span>${esc(l)}</li>`).join("")}</ul>`:""}</section>
+ <section id="f-prog">${progHTML(c)}</section>
+ <section id="f-vote"><h2>Votes de son parti</h2><ul class="flist">${partyVotes(c)||"<li>Pas de groupe au Parlement.</li>"}${dv?`<li>${dv} cas « Dit / a voté » publié${dv>1?"s":""} dans la rubrique Votes.</li>`:""}</ul>
+  <p><button class="linkbtn" data-goview="votes">Voir tous les votes</button></p></section>
+ <section id="f-prob"><h2>Probité</h2><p>Les affaires judiciaires qui le ou la concernent, recensées par Poligraph, et ses déclarations vérifiées par des fact-checkeurs.</p>
+  <p class="fbtns"><button class="linkbtn" data-cgo="justice" data-c="${c}">Voir ses affaires</button><button class="linkbtn" data-cgo="factchecks" data-c="${c}">Voir ses fact-checks</button></p></section>
+ ${METHODE_FICHE}
+ <div class="fnav"><a class="btn ghost" href="#fiche-${prev}" data-copen="${prev}">← ${NAME[prev]}</a><a class="btn ghost" href="#fiche-${next}" data-copen="${next}">${NAME[next]} →</a></div>
+ </div></div>`;
+}
+let FICHE=null;
+function renderFiche(c){FICHE=c;document.getElementById("v-fiche").innerHTML=ficheHTML(c)}
+document.addEventListener("click",e=>{
+ const o=e.target.closest("[data-copen]");if(o){e.preventDefault();show("fiche-"+o.dataset.copen);window.scrollTo&&window.scrollTo(0,0);return}
+ const t=e.target.closest("[data-fto]");if(t){e.preventDefault();const el=document.getElementById(t.dataset.fto);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}});
