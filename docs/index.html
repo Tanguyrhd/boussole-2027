@@ -391,7 +391,9 @@ body.cm-on{overflow:hidden}
  #v-themes{padding-bottom:70px}
 }
 /* positions cachées avant la réponse */
-.qhide{font-size:.9rem;color:var(--muted);margin:10px 0 0}
+.qhide{margin:0 0 6px}
+.qtog{font:inherit;font-size:.88rem;background:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer;color:var(--ink)}
+.qtog[aria-expanded="true"]{background:var(--mid)}
 .mine{margin-bottom:10px}
 .col.me{outline:2px solid var(--accent);outline-offset:-2px}
 .meTag{justify-self:center;font-family:var(--f-mono);font-size:.7rem;background:var(--accent);color:#fff;border-radius:3px;padding:0 6px}
@@ -562,18 +564,19 @@ function srcHTML(q,c){
  if(!l.length)return `<div class="srcpanel"><h5>${NAME[c]}</h5><p class="src">Aucune source publiée par MonVote2027 pour cette position.</p></div>`;
  return `<div class="srcpanel"><h5>${NAME[c]} : ${q.pos[c]==null?"pas de position":LAB[q.pos[c]+2]}</h5>${l.map(s=>`<div class="srcitem"><div class="meta"><span class="badge-type${s.type.startsWith("Vote")?" vote":""}">${esc(s.type)}</span>${esc(s.date)}</div><div><b>${esc(s.titre)}</b></div>${s.citation?`<div class="cit">${esc(s.citation)}</div>`:""}${s.url?`<a class="src" href="${esc(s.url)}" target="_blank" rel="noopener">Voir la source</a>`:""}</div>`).join("")}<p class="src">Citations résumées par MonVote2027 : vérifie la source avant de citer.</p></div>`;
 }
-/* Les positions des candidats restent cachées tant que la personne n'a pas donné son avis,
-   pour ne pas l'influencer. « Voir sans répondre » les montre quand même (non mémorisé). */
+/* Les positions des candidats sont repliées par défaut, avant comme après la réponse,
+   pour ne pas influencer. Un bouton les affiche ou les replie, question par question (non mémorisé). */
 const peek=new Set();
 function qHTML(q){
- const mine=S.a[q.qid], shown=mine!==undefined||peek.has(q.qid);
+ const mine=S.a[q.qid], shown=peek.has(q.qid);
  const mineH=`<div class="mine"><span class="lbl">Ton avis</span><div class="vote">${[-2,-1,0,1,2].map(v=>`<button data-q="${q.qid}" data-v="${v}" aria-pressed="${mine===v}">${LAB[v+2]}</button>`).join("")}</div></div>`;
  const head=`<div class="q"><h4><span class="mono">Q${q.n}</span> ${esc(q.text)}</h4>${q.context?`<p class="ctx">${esc(q.context)}</p>`:""}${mineH}`;
- if(!shown)return head+`<p class="qhide">Les positions des candidats s'affichent une fois ton avis donné. <button class="linkbtn" data-peek="${q.qid}">Voir sans répondre</button></p></div>`;
+ const tog=`<p class="qhide"><button class="qtog" data-peek="${q.qid}" aria-expanded="${shown}">${shown?"Masquer les positions des candidats ▴":mine===undefined?"Voir les positions des candidats sans répondre ▾":"Voir les positions des candidats ▾"}</button></p>`;
+ if(!shown)return head+tog+`</div>`;
  const cols=[-2,-1,0,1,2].map(v=>`<div class="col c${v}${mine===v?" me":""}"><div class="lab">${LAB[v+2]}</div>${mine===v?'<span class="meTag">Toi</span>':""}${C.filter(c=>q.pos[c[0]]===v).map(c=>{const voted=(q.src[c[0]]||[]).some(s=>s.type.startsWith("Vote"));return `<button class="cand${voted?" voted":""}" data-src="${q.qid}|${c[0]}" aria-pressed="${openSrc===q.qid+"|"+c[0]}" title="${voted?"Position appuyée sur un vote":"Voir les sources"}">${c[1]}${voted?'<span class="vmark">vote</span>':""}</button>`}).join("")}</div>`).join("");
  const missing=C.filter(c=>q.pos[c[0]]==null).map(c=>c[1]);
  const os=openSrc&&openSrc.startsWith(q.qid+"|")?srcHTML(q,openSrc.split("|")[1]):"";
- return head+`<div class="scale">${cols}</div>${missing.length?`<p class="src">Sans position : ${missing.join(", ")}</p>`:""}${os}</div>`;
+ return head+tog+`<div class="scale">${cols}</div>${missing.length?`<p class="src">Sans position : ${missing.join(", ")}</p>`:""}${os}</div>`;
 }
 function renderThemes(){
  const th=THEMES.find(t=>t.id===curTheme), w=S.w[th.id]??2, qs=Q.filter(q=>q.theme===th.id);
@@ -583,7 +586,7 @@ function renderThemes(){
  <div class="weight"><label for="w-${th.id}" class="mono">Poids de ce thème dans mon classement</label><input id="w-${th.id}" type="range" min="0" max="3" step="1" value="${w}" data-w="${th.id}"><span class="mono" id="wl">${["Aucune","Faible","Moyenne","Forte"][w]}</span></div></div>
  <div class="block"><h3>Ce qu'il faut regarder sur ce thème</h3><div class="lookfor">${th.look.map(l=>`<div><b>${l[0]}</b><span>${l[1]}</span></div>`).join("")}</div></div>
  <div class="block"><h3>${qs.length} question${qs.length>1?"s":""} qui séparent les candidats</h3>
- <div class="legend"><span>Donne ton avis d'abord : les positions des candidats (source : MonVote2027) apparaissent ensuite, de −− (tout à fait contre) à ++ (tout à fait pour). Clique sur un nom pour voir ses sources. Marque <span class="vmark">vote</span> : la position s'appuie sur un vote au Parlement (clique pour voir lequel).</span></div>
+ <div class="legend"><span>Donne ton avis d'abord. Les positions des candidats (source : MonVote2027) restent repliées : ouvre-les avec le bouton sous chaque question. Elles vont de −− (tout à fait contre) à ++ (tout à fait pour). Clique sur un nom pour voir ses sources. Marque <span class="vmark">vote</span> : la position s'appuie sur un vote au Parlement (clique pour voir lequel).</span></div>
  ${qs.map(qHTML).join("")}</div>`;
  if(th.gap)h+=`<p class="note">${th.gap}</p>`;
  if(th.ms.length)h+=`<div class="block"><h3>Mesures phares sourcées</h3><div class="measures">${th.ms.map(m=>`<div class="m"><div class="who">${NAME[m[0]]}</div><div class="what">${m[1]}${m[4]==="old"?'<span class="tag old">source 2022-2024</span>':""}<div class="src"><a href="${m[3]}" target="_blank" rel="noopener">${m[2]}</a></div></div></div>`).join("")}</div>
@@ -966,7 +969,7 @@ document.addEventListener("click",e=>{
  if(t){const g=GLO[t.dataset.k];if(g){pop.querySelector("h4").textContent=g[0];pop.querySelector(".def").textContent=g[1];pop.querySelector(".why").textContent="Pourquoi ça compte : "+g[2];pop.hidden=false}return}
  if(e.target.closest("#pop .x")){pop.hidden=true;return}
  const th=e.target.closest("[data-th]");if(th){curTheme=th.dataset.th;openSrc=null;renderThemes();return}
- const pk=e.target.closest("[data-peek]");if(pk){peek.add(pk.dataset.peek);renderThemes();return}
+ const pk=e.target.closest("[data-peek]");if(pk){const k=pk.dataset.peek;peek.has(k)?peek.delete(k):peek.add(k);renderThemes();return}
  const sb=e.target.closest("[data-src]");if(sb){openSrc=openSrc===sb.dataset.src?null:sb.dataset.src;renderThemes();return}
  const q=e.target.closest("button[data-q]");if(q){const v=+q.dataset.v;if(S.a[q.dataset.q]===v)delete S.a[q.dataset.q];else S.a[q.dataset.q]=v;save();renderThemes();return}
  if(e.target.id==="cp"){const ta=document.getElementById("exp"),m=document.getElementById("msg");navigator.clipboard.writeText(ta.value).then(()=>m.textContent="Copié.").catch(()=>{ta.select();m.textContent="Sélectionné : copie-le manuellement."});return}
