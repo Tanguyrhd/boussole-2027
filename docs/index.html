@@ -198,7 +198,7 @@ table.mx td.mx-self{background:var(--mid);color:var(--muted)}
 .toc{display:flex;flex-wrap:wrap;gap:6px 16px;font-family:var(--f-display);font-stretch:90%;font-weight:600}
 .chip[disabled]{opacity:.4;cursor:default}
 #dit-vote{border-color:var(--accent)}
-#votes-an,#votes-ep,#dit-vote{scroll-margin-top:70px}
+#votes-an,#votes-ep{scroll-margin-top:70px}
 .jbars{display:grid;gap:6px;margin:10px 0}
 .jbar{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,92px) minmax(0,1fr) 28px;gap:10px;align-items:center;cursor:pointer;padding:3px 4px;border-radius:4px;width:100%}
 .jbar:hover{background:var(--mid)}.jbar:focus-visible{outline:2px solid var(--accent)}
@@ -267,20 +267,6 @@ table.mx td.mx-self{background:var(--mid);color:var(--muted)}
 @media (min-width:720px){.pdcard>summary{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n c"}}
 .pvrow{display:grid;gap:4px;padding:8px 0;border-bottom:1px solid var(--line)}.pvt{font-size:.9rem}
 .card h4{margin:14px 0 4px}
-.dvcards{display:grid;gap:14px}
-.dvcard{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
-.dv-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.dvcard h3{font-size:1.1rem;margin:8px 0 10px}
-.dv-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-@media (min-width:720px){.dv-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-.dv-side{border-left:3px solid var(--accent);padding:4px 0 4px 12px}
-.dv-side+.dv-side{border-left-color:#d9631e}
-.dv-lab{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
-.dv-date{font-size:.75rem;color:var(--muted)}.dv-qui{font-weight:600;font-size:.92rem;margin-top:2px}
-.dv-side p{margin:.4em 0}
-.dv-nuance{font-size:.92rem;background:var(--mid);border-radius:6px;padding:8px 10px;margin:10px 0 4px}
-.avcard{background:color-mix(in srgb,var(--mid) 40%,var(--surface));border-style:dashed}
-.avcard .dv-side{border-left-color:var(--line)}.avcard .dv-side+.dv-side{border-left-color:var(--warn)}
 #a-verifier{scroll-margin-top:60px;margin-top:22px}
 .cgauges{display:grid;gap:6px;padding:10px 14px 4px}
 .cg{display:grid;grid-template-columns:82px minmax(0,1fr);align-items:start;gap:8px}
@@ -417,7 +403,7 @@ h2{font-size:1.75rem}
 a{color:var(--ink);text-underline-offset:3px}
 .lede{font-size:1.1rem;max-width:none}
 /* plus de libellés en capitales espacées */
-.mono,.grplab,.cst,.cth,.mine .lbl,.dv-lab,.dgh,.jfam,.st,.tag,.badge-type,.posb,.lab,.col .lab,.lvl .badge{text-transform:none!important;letter-spacing:0!important}
+.mono,.grplab,.cst,.cth,.mine .lbl,.dgh,.jfam,.st,.tag,.badge-type,.posb,.lab,.col .lab,.lvl .badge{text-transform:none!important;letter-spacing:0!important}
 .mono{font-size:.9rem}
 button:focus-visible,a:focus-visible,.term:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
 
@@ -446,7 +432,7 @@ nav.tabs button[aria-selected="true"]{color:var(--ink);border:0;box-shadow:inset
 .subnav{position:static;margin:0 0 22px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;gap:22px;overflow-x:auto}
 .subnav button{flex:none;background:none!important;color:var(--muted)!important;border:0!important;padding:10px 0;font:600 1rem var(--f-body);box-shadow:inset 0 -2px 0 transparent}
 .subnav button[aria-selected="true"],.subnav button[aria-pressed="true"]{color:var(--ink)!important;box-shadow:inset 0 -2px 0 var(--ink)}
-#votes-ep{border-top:1px solid var(--line)}
+#votes-ep{border-top:0;padding-top:0}
 .subnav.gsub{position:static;margin:0 0 26px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;gap:22px;overflow-x:auto}
 .subnav.gsub button{flex:none;background:none!important;color:var(--muted)!important;border:0!important;padding:10px 0;font:600 1rem var(--f-body);box-shadow:inset 0 -2px 0 transparent}
 .subnav.gsub button[aria-selected="true"]{color:var(--ink)!important;box-shadow:inset 0 -2px 0 var(--ink)}
@@ -488,7 +474,7 @@ select,input[type="search"]{border-color:#c9ced5;border-radius:6px;min-height:40
 .aff-empty{background:var(--mid)}
 .mine{background:var(--mid)}.mine .lbl{color:var(--ink)}
 .note{border-left-color:var(--warn)}
-.q,.card,.ccard,.dcard,.dvcard,.aff-panel{border-radius:8px}
+.q,.card,.ccard,.dcard,.aff-panel{border-radius:8px}
 @media (min-width:861px){.me-aside{top:84px}}
 @media (max-width:860px){.aff-mob{border-radius:8px 8px 0 0}}
 
@@ -615,13 +601,24 @@ body.home .footlinks{margin-top:30px}
  .prr{grid-template-columns:96px minmax(0,1fr) 46px}
 }
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.hint i{animation:none}.sign b,.prr .t i{transition:none}}
-</style>
-<style>
 /* Votes : comparaison de deux partis sous les barres */
 .pbar[aria-expanded="true"]{background:var(--mid);outline:1px solid var(--ink)}
 .pcmp{margin-top:16px;scroll-margin-top:84px}
 .pcmp-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .pcmp .dcard{margin-top:8px}
+.pbar .v{white-space:nowrap}
+.pths{display:grid;gap:8px;margin-top:12px}
+.pthc h4{font-size:.95rem;margin:14px 0 6px}
+.pthc .flist{margin:0 0 6px}
+.pvone{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.pvone .eppos{flex:none}
+.pthc .linkbtn{margin-top:8px}
+.pprox>summary{cursor:pointer;list-style:none}
+.pprox>summary::-webkit-details-marker{display:none}
+.pprox>summary h3{display:inline}
+.pprox>summary::after{content:" ▾";color:var(--muted)}
+.pprox[open]>summary::after{content:" ▴"}
+#p-qui .pswitch{margin-top:12px}
 </style>
 </head>
 <body>
@@ -880,31 +877,42 @@ function pAgree(a,b,ch=PV.ch,th=PV.theme){
  let n=0,s=0;for(const v of pVotes("ep",th)){const x=pPos(v,a,"ep"),y=pPos(v,b,"ep");if(x==null||y==null)continue;n++;if(x===y)s++}return [n?s/n:null,n]}
 function pBadge(p){return p==null?'<span class="posb p0">absent</span>':`<span class="posb ${p>0?"p2":p<0?"m2":"p0"}">${EPLAB[p]}</span>`}
 const anUrl=v=>`https://www.assemblee-nationale.fr/dyn/${v.leg}/scrutins/${v.n}`;
+/* Votes : pour un candidat, thème par thème, ce qu'il propose puis ce que son parti a voté. La proximité entre partis vient en complément, en bas. */
+PV.cand=PV.cand||"le_pen";PV.more={};PV.open=new Set();
+const VTYP={texte:"Vote sur le texte",motion:"Motion"};
+function voteRowOne(v,c,ch){const t=ch==="an"?v.titre.replace(/^l'ensemble (du |de la |de l')/,"").replace(/^./,x=>x.toUpperCase()):v.titre;
+ return `<div class="pvrow pvone"><div class="pvt"><span class="mono">${esc(v.date)}</span> ${esc(t)} <a class="src" href="${ch==="an"?anUrl(v):`https://howtheyvote.eu/votes/${v.id}`}" target="_blank" rel="noopener">source</a></div><div class="eppos">${pBadge(pPos(v,c,ch))}</div></div>`}
+function candThemes(c,ch){
+ const has=!!PARTY[c]&&!!PARTY[c][ch];
+ const all=has?(ch==="an"?AN.votes.filter(v=>v.type==="texte"):EP).filter(v=>pPos(v,c,ch)!=null).sort((a,b)=>b.date.localeCompare(a.date)):[];
+ return [...THEMES.map(t=>[t.id,t.name,(t.ms||[]).filter(m=>m[0]===c)]),["autre","Autres sujets",[]]].map(([id,name,ms])=>{
+  const vs=all.filter(v=>(v.themes[0]||"autre")===id);if(!ms.length&&!vs.length)return "";
+  const cnt=[1,-1,0].map(p=>vs.filter(v=>pPos(v,c,ch)===p).length);
+  const n=PV.more[id]||5, key=id+"|"+c+"|"+ch;
+  const sum=[ms.length?`${ms.length} proposition${ms.length>1?"s":""}`:"",vs.length?`${vs.length} vote${vs.length>1?"s":""}`:""].filter(Boolean).join(" · ");
+  return `<details class="dcard pthc" data-pth="${key}"${PV.open.has(key)?" open":""}><summary><span class="dname">${esc(name)}</span><span class="dcount mono">${sum}</span></summary><div class="dgrp">
+  ${ms.length?`<h4>Ce que ${NAME[c]} propose</h4><ul class="flist">${ms.map(m=>`<li>${m[1]} <a class="src" href="${m[3]}" target="_blank" rel="noopener">${esc(m[2]||"source")}</a></li>`).join("")}</ul>`:""}
+  ${vs.length?`<h4>Ce que ${pName(c,ch)} a voté</h4><p class="src">${cnt[0]} pour, ${cnt[1]} contre, ${cnt[2]} abstention${cnt[2]>1?"s":""}. Du plus récent au plus ancien.</p>${vs.slice(0,n).map(v=>voteRowOne(v,c,ch)).join("")}${vs.length>n?`<button class="linkbtn" data-pmore="${id}">Voir ${Math.min(10,vs.length-n)} vote${Math.min(10,vs.length-n)>1?"s":""} de plus (${vs.length-n} restant${vs.length-n>1?"s":""})</button>`:""}`
+   :has?`<p class="src">Aucun vote de ${pName(c,ch)} classé dans ce thème.</p>`:""}
+  </div></details>`}).join("")}
 function renderEP(){
  const box=document.getElementById("votes-ep");if(!EP.length&&!AN.votes.length){box.innerHTML="";return}
- const ch=PV.ch, P=pAvail(ch); if(!P.includes(PV.focus))PV.focus=P[0];
- const sub=PV.sub||"prox";
- const subnav=`<div class="subnav" role="tablist">${[["prox","Proximité entre partis"],["dit","Dit / a voté"]].map(([v,t])=>`<button role="tab" data-psub="${v}" aria-selected="${sub===v}">${t}</button>`).join("")}</div>`;
- const head=`<div class="block"><h2>Votes</h2><p class="lede">Comment chaque parti vote réellement : pas des déclarations, des votes inscrits au procès-verbal. Choisis un parti pour voir avec qui il vote le plus, puis touche une barre pour voir les votes où les deux partis se séparent.</p></div>${subnav}`;
- if(sub==="dit"){
-  box.innerHTML=head+`<div id="dit-vote">${ditVoteHTML()}</div>`;
-  return}
- const themes=ch==="an"?Object.keys(AN.pairs).filter(t=>t!=="all"&&AN.n[t]>=40):[...new Set(EP.flatMap(v=>v.themes))];
- const nTot=ch==="an"?(AN.n[PV.theme]||0):pVotes().length;
- const others=P.filter(c=>c!==PV.focus).map(c=>[c,...pAgree(PV.focus,c)]).filter(x=>x[1]!=null).sort((x,y)=>y[1]-x[1]);
- const canDuel=c=>C.some(x=>x[0]===c);
- const bars=`<div class="pbars">${others.map(([c,r,n])=>`<button class="pbar" data-pcmp="${c}" aria-expanded="${PV.cmp===c}"><span class="pn">${pFull(c)}</span><span class="ptrack"><span class="pfill" style="width:${Math.round(r*100)}%"></span></span><span class="v">${Math.round(r*100)} %</span></button>`).join("")}</div>`;
- const cell=(a,b)=>{if(a===b)return '<td class="mx-self">—</td>';const [r,n]=pAgree(a,b);return r==null?'<td>·</td>':`<td style="background:color-mix(in srgb,var(--pos) ${Math.round(Math.max(0,Math.min(1,(r-0.2)/0.75))*100)}%,var(--surface))${r>0.7?";color:var(--bg)":""}" title="${pName(a)} / ${pName(b)} : ${Math.round(r*100)} % sur ${n} votes">${Math.round(r*100)}</td>`};
- const matrix=`<div class="tbl"><table class="mx"><thead><tr><th></th>${P.map(d=>`<th>${pName(d)}</th>`).join("")}</tr></thead><tbody>${P.map(a=>`<tr><th>${pName(a)}</th>${P.map(b=>cell(a,b)).join("")}</tr>`).join("")}</tbody></table></div>`;
- const missing=ch==="an"?"Reconquête, Nouvelle Énergie (Lisnard) et La France humaniste (Villepin) n'ont pas de groupe à l'Assemblée.":"Le PCF, Nouvelle Énergie (Lisnard) et La France humaniste (Villepin) n'ont pas d'eurodéputé.";
- box.innerHTML=head+`<div class="pswitch"><div class="seg" role="group" aria-label="Assemblée">${[["an","Assemblée nationale"],["ep","Parlement européen"]].map(([v,t])=>`<button data-pch="${v}" aria-pressed="${ch===v}">${t}</button>`).join("")}</div>
- ${sel("pv-theme","Thème",[["all","Tous les thèmes"],...THEMES.filter(t=>themes.includes(t.id)).map(t=>[t.id,t.name])],PV.theme)}</div>
- <div class="block" id="p-qui"><h3>Avec qui vote ce parti ?</h3>
- <div class="chips" role="group" aria-label="Choisir un parti">${P.map(c=>`<button class="chip" data-pfocus="${c}" aria-pressed="${PV.focus===c}">${pName(c)}</button>`).join("")}</div>
- <p class="agree">${pName(PV.focus)} vote comme…</p>${bars}
- <p class="src">Part des votes où les deux partis ont eu la même position (pour, contre ou abstention). Deux oppositions votent souvent « contre » ensemble, pour des raisons opposées : un fort accord ne veut pas dire mêmes idées. Touche une barre pour voir, juste en dessous, les votes où ces deux partis se séparent.</p>${PV.cmp&&PV.cmp!==PV.focus&&P.includes(PV.cmp)?cmpHTML(PV.focus,PV.cmp,ch):""}
- <details><summary class="src">Voir tous les partis d'un coup (tableau)</summary>${matrix}<p class="src">Partis rangés de la gauche vers la droite. Plus la case est foncée, plus ils votent pareil.</p></details></div>
- <p class="src">${ch==="an"?`Position de chaque groupe sur ${nTot.toLocaleString("fr-FR")} scrutins publics depuis juillet 2022, amendements compris (open data de l'Assemblée nationale). Glucksmann : Place publique siège dans le groupe socialiste.`:`Position majoritaire des eurodéputés français de chaque parti sur ${nTot.toLocaleString("fr-FR")} votes finaux depuis 2019 (HowTheyVote.eu, licence ODbL).`} ${missing}</p>`;
+ const ch=PV.ch, c=PV.cand, P=pAvail(ch), has=!!PARTY[c][ch];
+ const head=`<div class="block"><h2>Votes</h2><p class="lede">Ce que le parti de chaque candidat a réellement voté, à côté de ce que le candidat propose. Choisis un candidat, puis ouvre un thème.</p></div>`;
+ const pick=`<div class="chips" role="group" aria-label="Choisir un candidat">${CORD.map(x=>`<button class="chip" data-pcand="${x}" aria-pressed="${c===x}">${NAME[x]}</button>`).join("")}</div>`;
+ const where=`<div class="seg" role="group" aria-label="Assemblée">${[["an","Assemblée nationale"],["ep","Parlement européen"]].map(([v,t])=>`<button data-pch="${v}" aria-pressed="${ch===v}">${t}</button>`).join("")}</div>`;
+ const other=ch==="an"?"ep":"an";
+ const nogrp=has?"":PARTY[c][other]?`<p class="note">${esc(PMETA[c].p)} n'a pas ${ch==="an"?"de groupe à l'Assemblée":"d'eurodéputé"}. Ses votes sont du côté du <button class="linkbtn" data-pch="${other}">${other==="an"?"l'Assemblée nationale":"Parlement européen"}</button>.</p>`:`<p class="note">${esc(PMETA[c].p)} n'a ni groupe à l'Assemblée ni eurodéputé : pas de votes à montrer. Ses propositions sont ci-dessous.</p>`;
+ const intro=has?`<p class="src">${ch==="an"?`Position du groupe ${pName(c,ch)} sur chaque vote final d'un texte depuis juillet 2022 (open data de l'Assemblée nationale)${c==="glucksmann"?". Place publique siège dans le groupe socialiste":""}.`:`Position majoritaire des eurodéputés ${pName(c,ch)} sur chaque vote final depuis 2019 (HowTheyVote.eu, licence ODbL). Titres en anglais, tels que publiés.`} Un vote porte sur un texte entier, pas sur une seule mesure : un parti peut voter contre un texte pour une partie seulement.</p>`:"";
+ let prox="";
+ if(has){
+  const others=P.filter(x=>x!==c).map(x=>[x,...pAgree(c,x,ch,"all")]).filter(x=>x[1]!=null).sort((x,y)=>y[1]-x[1]);
+  const bars=`<div class="pbars">${others.map(([x,r])=>`<button class="pbar" data-pcmp="${x}" aria-expanded="${PV.cmp===x}"><span class="pn">${pFull(x)}</span><span class="ptrack"><span class="pfill" style="width:${Math.round(r*100)}%"></span></span><span class="v">${Math.round(r*100)} %</span></button>`).join("")}</div>`;
+  prox=`<details class="block pprox"${PV.cmp?" open":""}><summary><h3>En plus : avec qui vote ${pName(c,ch)} ?</h3></summary>
+  <p class="src">Part des votes où les deux partis ont eu la même position, amendements compris. Deux oppositions votent souvent « contre » ensemble pour des raisons opposées : un fort accord ne veut pas dire mêmes idées. Touche une barre pour voir les votes où ils se séparent.</p>${bars}
+  ${PV.cmp&&PV.cmp!==c&&P.includes(PV.cmp)?cmpHTML(c,PV.cmp,ch):""}</details>`}
+ box.innerHTML=head+`<div class="block" id="p-qui">${pick}<div class="pswitch">${where}</div></div>
+ <div class="block"><h3>${NAME[c]}${has?` · ${pName(c,ch)}`:""}</h3>${nogrp}${intro}<div class="pths">${candThemes(c,ch)}</div></div>${prox}`;
 }
 /* Dans Votes : les votes où deux partis se séparent, affichés sous les barres (on reste sur la page). */
 function cmpHTML(a,b,ch){const d=partyDiff(a,b,ch);
@@ -919,58 +927,6 @@ function partyDiff(a,b,ch){
  const cards=ths.map(t=>{const l=vs.filter(v=>(v.themes[0]||"autre")===t);if(!l.length)return "";const shown=l.slice(0,10);
   return `<details class="dcard pdcard"><summary><span class="dname">${t==="autre"?"Autres sujets":THNAME[t]}</span><span class="dcount mono"><b class="t-opp">${l.length} vote${l.length>1?"s":""} où ils divergent</b></span></summary><div class="dgrp">${shown.map(row).join("")}${l.length>10?`<p class="src">… et ${l.length-10} autres.</p>`:""}</div></details>`}).join("");
  return {n:vs.length,cards}}
-
-/* ---------- Dit / a voté : cas vérifiés un par un (24/10/2026) ----------
-   Repérés par comparaison automatique des positions MonVote2027 et des votes, puis vérifiés à la main :
-   vote contrôlé sur le registre officiel (Assemblée) ou HowTheyVote (Parlement européen), déclaration retrouvée à sa source. */
-const DITVOTE=[
- {cand:"le_pen",parti:"RN",sujet:"RSA conditionné à des heures d'activité",verdict:"inc",niveau:"Déclaration du président du parti, votes de la candidate et de son groupe",
-  dit:{date:"4 février 2024",qui:"Jordan Bardella, président du RN",txt:"Interrogé sur le RSA conditionné à 15 heures d'activité, il estime qu'« il faut des contreparties aux prestations sociales de ce type ».",src:[["France 3, Dimanche en politique (annonce de l'émission)","https://www.francetvpro.fr/contenu-de-presse/65104333"],["Fondation Jean-Jaurès, citant Libération du 5/02/2024","https://www.jean-jaures.org/publication/les-contradictions-du-programme-social-du-rassemblement-national/"]]},
-  vote:{date:"10 octobre et 14 novembre 2023",qui:"Marine Le Pen et le groupe RN, Assemblée nationale",txt:"Contre la loi pour le plein emploi, qui instaure les 15 heures d'activité pour les allocataires du RSA : 88 députés RN contre en première lecture (dont Marine Le Pen), 49 contre sur le texte final.",src:[["Scrutin du 10/10/2023","https://www.assemblee-nationale.fr/dyn/16/scrutins/2717"],["Scrutin du 14/11/2023","https://www.assemblee-nationale.fr/dyn/16/scrutins/2965"]]},
-  nuance:"La déclaration est postérieure aux votes : contradiction entre le président du parti et ses députés, ou changement de ligne."},
- {cand:"le_pen",parti:"RN",sujet:"Régulation des réseaux sociaux (DSA)",verdict:"evo",niveau:"Votes et déclarations de Jordan Bardella, eurodéputé et président du RN",
-  vote:{date:"20 janvier puis 5 juillet 2022",qui:"Jordan Bardella, Parlement européen",txt:"Vote pour le règlement européen sur les services numériques (DSA) en première lecture, puis s'abstient lors de son adoption finale.",src:[["Vote du 20/01/2022","https://howtheyvote.eu/votes/139040"],["Vote du 05/07/2022","https://howtheyvote.eu/votes/146649"]]},
-  dit:{date:"janvier 2025 et 2026",qui:"Patriotes pour l'Europe (groupe présidé par Bardella), puis Jordan Bardella",txt:"Le groupe lance une pétition accusant le DSA de censurer certaines opinions ; Bardella dénonce en 2026 une « mise au pas des réseaux sociaux » par les macronistes.",src:[["IREDIC, janvier 2025","https://iredic.fr/2025/01/27/manipulation-ou-regulation-entre-polemique-et-realite-dans-les-accusations-de-jordan-bardella-contre-lunion-europeenne/"],["Le JDD, 2026","https://www.lejdd.fr/politique/mise-au-pas-des-reseaux-sociaux-pour-bardella-les-macronistes-sont-prets-a-pietiner-la-democratie-167184"]]},
-  nuance:"Pour, puis abstention, puis opposition déclarée : un changement de position progressif, pas une contradiction au même moment."},
- {cand:"melenchon",parti:"LFI",sujet:"Soutien militaire à l'Ukraine",verdict:"inc",niveau:"Déclarations du parti, vote de ses eurodéputés",
-  dit:{date:"mars 2024 et mars 2025",qui:"La France insoumise, Jean-Luc Mélenchon",txt:"LFI s'oppose à « toute escalade militaire » et prône la négociation. Mélenchon : la France doit « choisir le camp de la paix, et non celui des tensions et des escalades militaires ».",src:[["L'insoumission, 12/03/2024","https://linsoumission.fr/2024/03/12/guerre-ukraine-lfi-paix/"],["Blog de Jean-Luc Mélenchon, 9/03/2025","https://melenchon.fr/2025/03/09/si-tu-veux-la-paix-organise-la/"]]},
-  vote:{date:"17 juillet 2024",qui:"Les 9 eurodéputés LFI, Parlement européen",txt:"Votent pour la résolution sur le soutien continu à l'Ukraine, qui appelle à lui « fournir un soutien militaire aussi longtemps et sous quelque forme que ce soit nécessaire » (495 pour, 137 contre).",src:[["Vote du 17/07/2024","https://howtheyvote.eu/votes/169362"]]},
-  nuance:"Mélenchon n'est pas eurodéputé : c'est le vote de son parti. La résolution contient aussi des volets financiers, humanitaires et des sanctions. Nous n'avons pas trouvé d'explication de vote de LFI."},
- {cand:"retailleau",parti:"LR",sujet:"Taxe carbone sur les carburants",verdict:"inc",niveau:"Déclaration du candidat, vote des eurodéputés de son parti",
-  dit:{date:"4 décembre 2018",qui:"Bruno Retailleau, président du groupe LR au Sénat",txt:"Juge le moratoire sur la hausse de la taxe carbone « absolument insuffisant » et demande une annulation : « J'espère que ce moratoire est en réalité une annulation qui ne veut pas dire son nom. »",src:[["Public Sénat, 4/12/2018","https://www.publicsenat.fr/article/politique/moratoire-sur-la-hausse-des-taxes-sur-le-carburant-c-est-insuffisant-selon-bruno"]]},
-  vote:{date:"18 avril 2023",qui:"Eurodéputés LR (7 sur 8, le 8e n'a pas voté), Parlement européen",txt:"Votent la réforme du marché carbone européen, qui crée un prix du carbone sur les carburants et le chauffage (« ETS2 »), prévu pour 2027 puis reporté à 2028 : environ 11 à 13 centimes de plus par litre selon les estimations.",src:[["Vote du 18/04/2023","https://howtheyvote.eu/votes/154173"],["Commission européenne : lancement de l'ETS2 en 2028","https://climate.ec.europa.eu/news-other-reads/news/commission-welcomes-agreement-key-safeguards-new-emissions-trading-system-buildings-and-road-2026-06-11_en"],["Institut Delors, l'ETS2 en infographie","https://institutdelors.eu/content/uploads/2025/10/Infographie_ETS2_gilet_jaune_transition_verte_Nguyen_FR.pdf"]]},
-  nuance:"La déclaration date de 2018. La réforme s'accompagne d'un Fonds social pour le climat destiné aux ménages modestes."}
-];
-/* Pistes à vérifier : écart repéré et vote confirmé, mais déclaration introuvable, position nuancée ou lien indirect.
-   Ce ne sont PAS des incohérences établies. */
-const AVERIF=[
- {cand:"le_pen",parti:"RN",sujet:"Crime d'écocide",etabli:"Jordan Bardella et les eurodéputés RN votent pour la directive européenne sur la protection de l'environnement par le droit pénal (27/02/2024), qui vise des atteintes « comparables à un écocide ».",src:[["Vote du 27/02/2024","https://howtheyvote.eu/votes/164462"]],manque:"MonVote classe Marine Le Pen « tout à fait contre » le crime d'écocide, mais sa source ne parle pas d'écocide. Nous n'avons trouvé aucune déclaration du RN sur le sujet."},
- {cand:"philippe",parti:"Horizons",sujet:"Fin des voitures thermiques neuves en 2035",etabli:"Les eurodéputés Horizons (Gilles Boyer, Nathalie Loiseau) votent pour l'objectif de 2035 au Parlement européen (08/06/2022).",src:[["Vote du 08/06/2022","https://howtheyvote.eu/votes/144009"],["Loi d'orientation des mobilités, vie-publique.fr","https://vie-publique.fr/loi/20809-loi-du-24-decembre-2019-dorientation-des-mobilites-lom"]],manque:"MonVote place Édouard Philippe « plutôt contre » mais ne cite aucune source, et nous n'en avons pas trouvé. À l'inverse, son gouvernement a fait voter en 2019 la loi d'orientation des mobilités, qui prévoit la fin des ventes de voitures à énergies fossiles d'ici 2040."},
- {cand:"glucksmann",parti:"Place publique",sujet:"Nouveaux réacteurs nucléaires",etabli:"Raphaël Glucksmann vote pour l'objection à l'inclusion du nucléaire et du gaz dans la taxonomie verte européenne (06/07/2022), puis contre la résolution européenne sur les petits réacteurs nucléaires (12/12/2023). Il vote en revanche pour le règlement sur l'industrie « zéro net », qui inclut le nucléaire (25/04/2024).",src:[["Vote du 06/07/2022","https://howtheyvote.eu/votes/146888"],["Vote du 12/12/2023","https://howtheyvote.eu/votes/162205"],["Vote du 25/04/2024","https://howtheyvote.eu/votes/168485"],["Son plan énergie, 9/11/2026","https://www.les-energies-renouvelables.eu/article/actualites/energies/glucksmann-veut-plus-que-doubler-les-renouvelables-dici-2035-sans-lacher-le-nucleaire-2522/"]],manque:"Le 9/11/2026, il « juge nécessaire un programme de nouveaux réacteurs », dont l'ampleur dépendrait d'une expertise de la Cour des comptes. Ce serait une évolution, mais ses votes sont mêlés : l'objection de 2022 visait aussi le gaz, et la résolution de 2023 ne portait que sur les petits réacteurs."},
-];
-const DVLAB={inc:["Incohérence","def"],evo:["A changé de position","nondef"]};
-function ditVoteHTML(){
- const side=(lab,x)=>`<div class="dv-side"><div class="dv-lab">${lab}</div><div class="mono dv-date">${esc(x.date)}</div><div class="dv-qui">${esc(x.qui)}</div><p>${esc(x.txt)}</p><div class="src">${x.src.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join(" · ")}</div></div>`;
- const issue=c=>`https://github.com/Tanguyrhd/boussole-2027/issues/new?title=${encodeURIComponent("Dit / a voté : "+NAME[c.cand]+" — "+c.sujet)}`;
- const cards=DITVOTE.map(c=>{const first=c.sujet==="Nouveaux réacteurs nucléaires"||c.sujet.startsWith("Régulation")?[["A voté",c.vote],["Puis a dit",c.dit]]:[["A dit",c.dit],["A voté",c.vote]];
-  return `<article class="dvcard"><div class="dv-top"><span class="st ${DVLAB[c.verdict][1]}">${DVLAB[c.verdict][0]}</span><span class="fam">${esc(c.niveau)}</span></div>
-  <h3>${NAME[c.cand]} <span class="fam">${esc(c.parti)}</span> · ${esc(c.sujet)}</h3>
-  <div class="dv-grid">${first.map(([l,x])=>side(l,x)).join("")}</div>
-  <p class="dv-nuance"><b>À savoir :</b> ${esc(c.nuance)}</p>
-  <p class="src"><a href="${issue(c)}" target="_blank" rel="noopener">Signaler une erreur sur ce cas</a></p></article>`}).join("");
- const cnt=C.map(c=>[c[1],DITVOTE.filter(d=>d.cand===c[0]).length]);
- return `<div class="block"><h3>Dit / a voté</h3><p>Ce qu'un candidat ou son parti affirme, à côté de ce que lui ou son groupe a réellement voté sur le même sujet.</p>
- <p class="src">Comment ces cas ont été choisis : une comparaison automatique des 100 positions MonVote2027 avec les votes à l'Assemblée et au Parlement européen a produit 74 alertes. Chacune a été relue à la main : la plupart tombent à l'examen (vote tactique, texte plus large que la question, vote contre un texte jugé trop faible, désaccord sur le moyen). Restent ${DITVOTE.length} cas, retenus seulement si le vote est confirmé sur le registre officiel et la déclaration retrouvée à sa source, et ${AVERIF.length} <a href="#a-verifier">pistes à vérifier</a>. Les votes d'amendements ont aussi été examinés : sur l'économie, le budget et les retraites (2024-2026), et sur la réforme des retraites de 2023 (172 scrutins relus avec le texte de chaque amendement). Les partis y votent presque toujours selon leurs positions, et aucun nouveau cas n'en ressort. La loi immigration de 2023 n'a donné lieu à aucun vote d'amendement en séance, l'Assemblée ayant adopté une motion de rejet. Des pistes sont aussi tombées après recherche, par exemple : Glucksmann sur l'âge de départ (il demande l'abrogation de la réforme de 2023, que son groupe a votée en 2025), Place publique contre le règlement européen « retour » (texte jugé inefficace pour exécuter les OQTF), LR contre le code frontières Schengen (qui plafonne les contrôles aux frontières nationales que Retailleau veut permanents).</p></div>
- <div class="note">Aucun cas pour un candidat ne veut pas dire qu'il est cohérent. Plusieurs candidats n'ont jamais siégé au Parlement, et beaucoup de votes portent sur des textes plus larges que la question posée. Cas par candidat à ce jour : ${cnt.map(([n,k])=>`${n} ${k}`).join(" · ")}.</div>
- <div class="dvcards">${cards}</div>
- <div class="block" id="a-verifier"><h3>Pistes à vérifier</h3>
- <p class="src">Ici, le vote est confirmé, mais l'écart avec ce que dit le candidat n'est pas établi : déclaration introuvable, position nuancée ou lien indirect. <b>Ce ne sont pas des incohérences.</b> Ce sont des questions ouvertes, en attente de recherches. Si tu as une source, signale-la.</p></div>
- <div class="dvcards">${AVERIF.map(c=>`<article class="dvcard avcard"><div class="dv-top"><span class="st cours">À vérifier</span></div>
-  <h3>${NAME[c.cand]} <span class="fam">${esc(c.parti)}</span> · ${esc(c.sujet)}</h3>
-  <div class="dv-grid"><div class="dv-side"><div class="dv-lab">Ce qui est établi</div><p>${esc(c.etabli)}</p><div class="src">${c.src.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join(" · ")}</div></div>
-  <div class="dv-side"><div class="dv-lab">Ce qui manque</div><p>${esc(c.manque)}</p></div></div>
-  <p class="src"><a href="https://github.com/Tanguyrhd/boussole-2027/issues/new?title=${encodeURIComponent("À vérifier : "+NAME[c.cand]+" — "+c.sujet)}" target="_blank" rel="noopener">J'ai une source / signaler une erreur</a></p></article>`).join("")}</div>`;
-}
 
 /* ---------- Face à face ---------- */
 let DU={a:"le_pen",b:"melenchon",f:"all",open:null};
@@ -1229,7 +1185,7 @@ document.addEventListener("click",e=>{
  if(e.target.id==="rst"){S={a:{},w:{}};save();renderThemes();return}
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape")pop.hidden=true});
-document.addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.dk){d.open?openD.add(d.dataset.dk):openD.delete(d.dataset.dk);return}if(d.id==="aff-det"){affOpen=d.open;return}if(d.classList&&d.classList.contains("dcard")){if(d.open){DU.open=d.dataset.dth;document.querySelectorAll(".dcard[open]").forEach(o=>{if(o!==d)o.open=false})}else if(DU.open===d.dataset.dth)DU.open=null}},true);
+document.addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.dk){d.open?openD.add(d.dataset.dk):openD.delete(d.dataset.dk);return}if(d.id==="aff-det"){affOpen=d.open;return}if(d.dataset&&d.dataset.pth){if(d.open){PV.open=new Set([d.dataset.pth]);document.querySelectorAll(".pthc[open]").forEach(o=>{if(o!==d)o.open=false})}else PV.open.delete(d.dataset.pth);return}if(d.closest&&d.closest(".pcmp"))return;if(d.classList&&d.classList.contains("dcard")){if(d.open){DU.open=d.dataset.dth;document.querySelectorAll(".dcard[open]").forEach(o=>{if(o!==d)o.open=false})}else if(DU.open===d.dataset.dth)DU.open=null}},true);
 document.addEventListener("change",e=>{const id=e.target.id,v=e.target.value;
  if(id.startsWith("ff-")){FF[id.slice(3)]=v;renderFC()}
  if(id.startsWith("pv-")&&id!=="pv-q"){PV[id.slice(3)]=v;PV.n=20;renderEP()}
@@ -1251,9 +1207,9 @@ document.addEventListener("click",e=>{
  if(e.target.id==="ff-reset"){FF={...FF,cand:"all",verdict:"all",fc:"all",year:"all",sujet:"all"};renderFC();return}
  const fs=e.target.closest("[data-fcsujet]");if(fs){FF.sujet=FF.sujet===fs.dataset.fcsujet?"all":fs.dataset.fcsujet;renderFC();return}
  const pch=e.target.closest("[data-pch]");if(pch){PV.ch=pch.dataset.pch;PV.theme="all";PV.n=20;PV.cmp=null;renderEP();return}
- const pf=e.target.closest("[data-pfocus]");if(pf){PV.focus=pf.dataset.pfocus;PV.cmp=null;renderEP();return}
+ const pc=e.target.closest("[data-pcand]");if(pc){PV.cand=pc.dataset.pcand;PV.cmp=null;PV.more={};renderEP();return}
+ const pm=e.target.closest("[data-pmore]");if(pm){const k=pm.dataset.pmore;PV.more[k]=(PV.more[k]||5)+10;renderEP();return}
  const pcm=e.target.closest("[data-pcmp]");if(pcm){const c=pcm.dataset.pcmp;PV.cmp=PV.cmp===c?null:c;renderEP();if(PV.cmp){const k=document.getElementById("pcmp");if(k)k.scrollIntoView({behavior:"smooth",block:"start"})}return}
- const psub=e.target.closest("[data-psub]");if(psub){PV.sub=psub.dataset.psub;renderEP();return}
  const pdu=e.target.closest("[data-pduel]");if(pdu){DU={...DU,a:PV.focus,b:pdu.dataset.pduel,f:"all",open:null};renderDuel();show("duel");const k=document.querySelector("#v-duel .card:last-of-type");if(k)k.scrollIntoView();return}
  if(e.target.closest("[data-goduel]")){show("duel");return}
  if(e.target.id==="du-swap"){DU={...DU,a:DU.b,b:DU.a};renderDuel();return}
@@ -1439,7 +1395,6 @@ function cardHTML(c){
  const per={},top=[];for(const r of pool){const t=r[1].theme;if((per[t]||0)>=2)continue;per[t]=(per[t]||0)+1;top.push(r);if(top.length===5)break}
  /* même ordre sur toutes les cartes : l'ordre des thèmes du site */
  const TO=THEMES.map(t=>t.id);top.sort((a,b)=>TO.indexOf(a[1].theme)-TO.indexOf(b[1].theme)||a[1].n-b[1].n);
- const dv=(typeof DITVOTE!=="undefined"?DITVOTE.filter(x=>x.cand===c).length:0);
  const front=`<div class="cface cfront">
   <div class="chead" style="background:${pm.col}"><span class="cini">${party?esc(PARTY[c]&&(PARTY[c].an||PARTY[c].ep)||pm.p).slice(0,3):ini}</span><div><div class="cname">${party?esc(pm.p):NAME[c]}</div><div class="csub">${party?"candidat : "+NAME[c]:esc(pm.p)}</div></div></div>
   <div class="cfam"><span>${esc(pm.fam)}</span><span class="mono" title="Questions où il veut un changement fort par rapport à aujourd'hui">${d.rupt.length} changement${d.rupt.length>1?"s":""} fort${d.rupt.length>1?"s":""}</span></div>
@@ -1451,7 +1406,7 @@ function cardHTML(c){
   <div class="chead slim" style="background:${pm.col}"><div class="cname">${party?esc(pm.p):NAME[c]}</div></div>
   ${ms.length?`<div class="csec"><div class="cst">Mesures phares</div><ul class="clist small">${ms.map(([t,m])=>`<li><span class="cth">${esc(t)}</span>${m[1]} <a class="src" href="${m[3]}" target="_blank" rel="noopener">source</a></li>`).join("")}</ul></div>`:""}
   ${d.keep.length?`<div class="csec"><div class="cst">Ce qu'il garderait</div><ul class="clist small">${d.keep.slice(0,3).map(([l])=>`<li>${esc(l)}</li>`).join("")}</ul></div>`:""}
-  <div class="csec"><div class="cst">${party?"Comment le parti vote":"Comment vote son parti"}</div><ul class="clist small">${partyVotes(c)||"<li>Pas de groupe au Parlement.</li>"}${dv?`<li>${dv} cas « Dit / a voté » publié${dv>1?"s":""}.</li>`:""}</ul></div>
+  <div class="csec"><div class="cst">${party?"Comment le parti vote":"Comment vote son parti"}</div><ul class="clist small">${partyVotes(c)||"<li>Pas de groupe au Parlement.</li>"}</ul></div>
   <div class="clinks"><button class="linkbtn" data-cgo="duel" data-c="${c}">Face à face</button><button class="linkbtn" data-cgo="justice" data-c="${c}">Justice</button><button class="linkbtn" data-cgo="factchecks" data-c="${c}">Fact-checks</button></div>
   <button class="cflip" data-cflip="${c}">Retourner la carte ↻</button></div>`;
  return `<article class="ccardx${flipped?" flipped":""}" style="--pc:${pm.col}" aria-label="Carte ${NAME[c]}"><div class="cinner">${front}${back}</div></article>`;
@@ -1503,7 +1458,7 @@ function renderCartes(){
 }
 /* Fiche candidat : une page à elle, avec un sommaire. */
 function ficheHTML(c){
- const pm=PMETA[c], d=cardData(c), ms=measuresOf(c), dv=(typeof DITVOTE!=="undefined"?DITVOTE.filter(x=>x.cand===c).length:0);
+ const pm=PMETA[c], d=cardData(c), ms=measuresOf(c);
  const al=ALPHA(), i=al.indexOf(c), prev=al[(i+al.length-1)%al.length], next=al[(i+1)%al.length];
  const toc=[["f-pos","Positions"],["f-chg","Ce qui changerait"],["f-prog","Programme"],["f-vote","Votes de son parti"],["f-prob","Probité"]];
  return `<p class="crumb"><a href="#cartes" data-goview="cartes">Candidats</a> › ${NAME[c]}</p>
@@ -1516,7 +1471,7 @@ function ficheHTML(c){
  <section id="f-chg"><h2>Ce qui changerait</h2><ul class="flist">${topChanges(c).map(([t,l])=>`<li><span class="cth">${t}</span>${esc(l)}</li>`).join("")}</ul>
   ${d.keep.length?`<h3>Ce qu'il ou elle garderait</h3><ul class="flist">${d.keep.slice(0,3).map(([l,q])=>`<li><span class="cth">${THNAME[q.theme]}</span>${esc(l)}</li>`).join("")}</ul>`:""}</section>
  <section id="f-prog">${progHTML(c)}</section>
- <section id="f-vote"><h2>Votes de son parti</h2><ul class="flist">${partyVotes(c)||"<li>Pas de groupe au Parlement.</li>"}${dv?`<li>${dv} cas « Dit / a voté » publié${dv>1?"s":""} dans la rubrique Votes.</li>`:""}</ul>
+ <section id="f-vote"><h2>Votes de son parti</h2><ul class="flist">${partyVotes(c)||"<li>Pas de groupe au Parlement.</li>"}</ul>
   <p><button class="linkbtn" data-goview="votes">Voir tous les votes</button></p></section>
  <section id="f-prob"><h2>Probité</h2><p>Les affaires judiciaires qui le ou la concernent, recensées par Poligraph, et ses déclarations vérifiées par des fact-checkeurs.</p>
   <p class="fbtns"><button class="linkbtn" data-cgo="justice" data-c="${c}">Voir ses affaires</button><button class="linkbtn" data-cgo="factchecks" data-c="${c}">Voir ses fact-checks</button></p></section>
