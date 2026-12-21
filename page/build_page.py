@@ -13,6 +13,9 @@ SITE = P.parent / "docs"  # dossier servi par GitHub Pages
 # Domaine personnalisé : écrit dans docs/CNAME, que GitHub Pages lit pour servir le site sur ce nom.
 # Mettre None pour revenir à l'adresse tanguyrhd.github.io/boussole-2027.
 DOMAIN = "boussolepresidentielle.fr"
+# Mesure d'audience GoatCounter (sans cookie) : code du compte, soit <code>.goatcounter.com.
+# Ajoutée seulement au site public (docs/), pas à la version artifact. Mettre None pour la retirer.
+GOATCOUNTER = "tanguyrhd"
 r = lambda n: (P / n).read_text(encoding="utf-8")
 inner_head = r("head.html") + r("base.css") + "\n" + r("extra.css") + "\n" + r("design.css")
 inner_body = r("body.html") + "\n<script>\n" + r("glossaire.js") + r("app.js") + r("cartes.js") + r("programmes.js") + r("bios.js") + r("parcours.js") + "\n</script>\n"
@@ -37,6 +40,12 @@ dont les contenus restent la propriété de leurs auteurs.
 </footer>
 """
 
+# Le chemin compté au chargement suit l'adresse : / pour l'accueil, /votes pour #votes, etc.
+# Les changements de vue suivants sont comptés par compterVue() dans app.js.
+ANALYTICS = f"""<script>window.goatcounter={{path:function(){{return "/"+location.hash.slice(1)}}}};</script>
+<script data-goatcounter="https://{GOATCOUNTER}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+""" if GOATCOUNTER else ""
+
 def copy_data(dest):
     (dest / "data").mkdir(parents=True, exist_ok=True)
     for f in (P.parent / "data/web").glob("*.json"):
@@ -48,7 +57,7 @@ copy_data(P)
 # 2. version GitHub Pages
 SITE.mkdir(exist_ok=True)
 static = STATIC_HEAD + inner_head.replace('<meta name="claude:viewport-fit-sides" content="cover">\n', "") \
-         + "</head>\n<body>\n" + inner_body.replace("\n<script>", FOOTER + "<script>", 1) + "</body>\n</html>\n"
+         + ANALYTICS + "</head>\n<body>\n" + inner_body.replace("\n<script>", FOOTER + "<script>", 1) + "</body>\n</html>\n"
 (SITE / "index.html").write_text(static, encoding="utf-8")
 (SITE / ".nojekyll").write_text("", encoding="utf-8")  # GitHub Pages sert les fichiers tels quels
 if DOMAIN:
