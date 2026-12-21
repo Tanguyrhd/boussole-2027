@@ -1,0 +1,31 @@
+# Contrôle le contenu rédigé à la main à chaque PR qui le modifie, avant fusion.
+# Bloquant : une mesure sans source, un vote cité qui ne correspond pas aux données, un nombre
+# absent de l'extrait de la source (page/verifs/preuves.json). Les liens et les sources en ligne
+# sont aussi relus, mais un site qui refuse les robots ne fait pas échouer la PR.
+name: Contrôler le contenu
+
+on:
+  pull_request:
+    paths:
+      - "page/**"
+      - "scripts/check_content.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contenu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      # pdftotext, pour relire les sources en PDF (absent par défaut sur ubuntu-latest).
+      - name: Installer pdftotext
+        run: sudo apt-get install -y --no-install-recommends poppler-utils
+      - name: Contrôles bloquants (sans réseau)
+        run: python3 scripts/check_content.py --offline
+      - name: Sources et liens en ligne (avertissements)
+        if: always()
+        run: python3 scripts/check_content.py --summary "$GITHUB_STEP_SUMMARY" || true
