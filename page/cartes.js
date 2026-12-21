@@ -204,16 +204,24 @@ const HEMI_SVG=`<svg class="hemi-svg" viewBox="0 0 200 108" preserveAspectRatio=
 <rect x="95" y="101" width="10" height="3" fill="#c9d6ea"/>
 <text x="100" y="84.5" text-anchor="middle" font-size="3.4" fill="#8a97ab" font-family="IBM Plex Mono,monospace">perchoir</text>
 </svg>`;
+/* Zones de l'hémicycle : familles politiques, contiguës dans CORD. Les limites tombent entre deux sièges. */
+const ZONES=[["Gauche radicale","#b0122b",["melenchon"]],["Gauche","#f08aa8",["roussel","glucksmann"]],
+ ["Centre","#e2b424",["devillepin","attal","philippe"]],["Droite","#3f73c4",["lisnard","retailleau"]],["Extrême droite","#6b4423",["le_pen","zemmour"]]];
+function zonesSVG(){const N=CORD.length,R=106,pt=a=>`${(100+R*Math.cos(a)).toFixed(2)},${(104-R*Math.sin(a)).toFixed(2)}`;
+ return ZONES.map(([,col,cs])=>{const idx=cs.map(c=>CORD.indexOf(c)).filter(i=>i>=0);if(!idx.length)return "";
+  const a0=Math.PI*(1-Math.min(...idx)/N),a1=Math.PI*(1-(Math.max(...idx)+1)/N);
+  return `<path d="M100,104 L${pt(a0)} A${R},${R} 0 0 1 ${pt(a1)} Z" fill="${col}" fill-opacity=".2"/>`}).join("")}
+const zonesLegend=()=>ZONES.filter(z=>z[2].some(c=>CORD.includes(c))).map(([t,col])=>`<span><i style="background:${col}"></i>${t}</span>`).join("");
 function renderCartes(){
  document.getElementById("v-cartes").innerHTML=`<div class="block"><h2>Les candidats, à leur place</h2>
  <p class="lede">Chaque candidat est assis comme dans l'hémicycle, de la gauche vers la droite. Touche une place pour ouvrir sa carte : ce qu'il ou elle changerait, et où il ou elle se situe sur six grandes questions.</p>
  <div class="filters"><div class="fctl"><span class="mono">Afficher</span><div class="seg" role="group">${[["cand","Candidats"],["parti","Partis"]].map(([v,t])=>`<button data-cmode="${v}" aria-pressed="${CM.mode===v}">${t}</button>`).join("")}</div></div></div></div>
- <div class="hemi" role="group" aria-label="Hémicycle des candidats">`+HEMI_SVG+`${CORD.map(seatHTML).join("")}<div class="hemi-lab"><span>Gauche</span><span>Droite</span></div></div>
+ <div class="hemi" role="group" aria-label="Hémicycle des candidats">`+HEMI_SVG.replace('<path d="M73,104',zonesSVG()+'<path d="M73,104')+`${CORD.map(seatHTML).join("")}<div class="hemi-lab">${zonesLegend()}</div></div>
  <details class="block"><summary class="src">Comment les cartes sont calculées</summary>
  <p class="src"><b>Placement</b> : ordre gauche-droite habituel de la science politique, avec la famille politique indiquée sur chaque carte. Pour Lisnard et Villepin, candidats sans place établie, l'ordre suit leurs positions moyennes sur les six axes des cartes : Villepin entre Glucksmann et Attal, Lisnard entre Philippe et Retailleau. Ce n'est pas un classement des candidats.</p>
  <p class="src"><b>Ce qui changerait</b> : parmi les 100 questions MonVote2027, celles où le candidat est « tout à fait pour » un changement par rapport à la situation actuelle (telle que décrite par MonVote), ou « tout à fait contre » ce qui existe déjà. On affiche les 5 où il se distingue le plus des autres candidats, avec au plus 2 par thème, puis rangées dans le même ordre de thèmes sur toutes les cartes. S'il en a moins de 3, on complète avec ses positions « plutôt pour » (marquées). Les libellés reprennent les phrases MonVote en version courte.</p>
  <p class="src"><b>Jauges</b> : moyenne de ses positions sur un groupe de questions (liste dans le code source), de la même façon pour tous. Le trait du milieu = position neutre. Une jauge résume une tendance, pas un programme.</p>
- <p class="src"><b>Famille politique</b> : classification courante en science politique et dans la presse. Le classement du RN à l'extrême droite par le ministère de l'Intérieur a été validé par le Conseil d'État en 2024.</p>
+ <p class="src"><b>Famille politique</b> : classification courante en science politique et dans la presse. Le classement du RN à l'extrême droite par le ministère de l'Intérieur a été validé par le Conseil d'État en 2024. Les zones de couleur de l'hémicycle regroupent ces familles en cinq blocs ; Villepin, qui se dit transversal, est placé au centre d'après ses positions.</p>
  <p class="src"><b>Partis</b> : la carte reprend les positions du candidat (le programme du parti pour 2027) et ajoute la façon dont son groupe vote réellement.</p></details>`;
  if(CM.open)openCard(CM.open);
 }
