@@ -193,10 +193,15 @@ def main():
             if not txt:
                 warnings.append(f"preuve non relue ({code}) : {cand} « {short} » — {url}")
                 continue
+            t = norm(txt)
             for x in extraits:
-                if norm(x) not in norm(txt):
+                if norm(x) not in t:
+                    # Aide à la relecture : ce que la source dit autour du premier nombre de l'extrait.
+                    n = next(iter(NUM.findall(x)), None)
+                    i = t.find(norm(n)) if n else -1
+                    ctx = f" ; la source dit : « …{t[max(0, i - 60):i + 80]}… »" if i >= 0 else ""
                     warnings.append(f"extrait introuvable dans la source, programme modifié ? {cand} « {short} » : "
-                                    f"« {x[:80]} » — {url}")
+                                    f"« {x[:80]} » — {url}{ctx}")
         broken = [(u, r[0]) for u, r in res.items() if not (isinstance(r[0], int) and r[0] < 400)]
         blocked = [x for x in broken if x[1] in (401, 403, 429)]
         for u, c in broken:

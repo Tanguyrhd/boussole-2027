@@ -7,7 +7,7 @@ const LAB=["−−","−","0","+","++"], POSCLS={"-2":"m2","-1":"m1","0":"p0","1
 const PG="https://poligraph.fr/elections/presidentielle-2027/themes/";
 const PGL=PG+"logement-urbanisme", PGA=PG+"agriculture-alimentation";
 const FH="https://lafrancehumaniste.fr/programme/reussir-a-nouveau/", NE="https://nouvelle-energie-media-prod.s3.fr-par.scw.cloud/media/legacy/2026/";
-const PL="https://place-publique.eu/document/3Ari5O0s5O1L4iK1uyUhI0/pp-acte-un.pdf", AEC="https://melenchon2027.fr/programme/livre/", RN22="https://rassemblementnational.fr/22-mesures";
+const PL="https://place-publique.eu/wp-content/uploads/2025/06/20250623_Projet_placepublique_acte1_BAT_BaDef.pdf", AEC="https://melenchon2027.fr/programme/livre/", RN22="https://rassemblementnational.fr/22-mesures";
 
 /* Thèmes : 9 choisis + 3 « autres ». look = grille d'analyse propre au thème ; ms = mesures sourcées (curées à la main). */
 const THEMES=[
@@ -15,7 +15,7 @@ const THEMES=[
  ms:[["le_pen","Baisser la TVA de 20 % à 5,5 % sur carburants, fioul, gaz et électricité.","RN, 22 mesures",RN22,"old"],
  ["melenchon","SMIC à 1 700 € nets immédiatement ; salaires indexés sur l'inflation.","L'Avenir en commun, éd. 2027 (nov. 2026)",AEC+"une-economie-au-service-des-besoins/chapitre2/"],
  ["melenchon","« Héritage maximal » de 12 M€ : rien ne serait transmis au-delà ; héritages de moins de 150 000 € exonérés de droits.","L'Avenir en commun, éd. 2027 (nov. 2026)",AEC+"une-economie-au-service-des-besoins/chapitre2/"],
- ["glucksmann","SMIC à 1 600 € nets dans les deux ans.","Place publique, Acte I (2026)",PL],
+ ["glucksmann","SMIC à 1 600 € nets dans les deux ans.","Place publique, Acte I (juin 2025)",PL],
  ["philippe","Pacte fiscal : 50 Md€ de baisse des "+T("prod","impôts de production")+" contre 50 Md€ d'aides publiques en moins. Pas de nouvel impôt sur le quinquennat.","edouardphilippe.fr (nov. 2026)","https://www.edouardphilippe.fr/programme/entreprises"],
  ["attal","Supprimer le plafond légal d'heures supplémentaires (220 h/an par défaut).","attalpresident.fr (2026)","https://attalpresident.fr/programme/travail-salaires"],
  ["retailleau","Seuil annuel de travail porté à 1 623 h (au lieu de 1 607 h), soit deux jours de plus, rémunérés.","LR, « Travail gagnant » (déc. 2025)","https://republicains.fr/wp-content/uploads/2026/01/51705_LesRepublicains_Brochures_A5-40P_DEF.pdf"],
@@ -24,7 +24,7 @@ const THEMES=[
 {id:"logement",name:"Logement",look:[["Combien et où ?","Nombre de logements, zones tendues ou non, délai réaliste."],["Qui finance ?","État, bailleurs sociaux, communes, investisseurs privés."],["Effet sur les prix","Loyers, prix d'achat, coût du foncier."],["Qui y gagne ?","Locataires, primo-accédants, propriétaires, bailleurs."]],
  ms:[["le_pen","Priorité fondée sur la nationalité pour l'accès au logement social ; abroger les interdictions liées au DPE ; remplacer MaPrimeRénov' par un dispositif « 100 % Rénov ».","Poligraph, programmes RN (2024-2025)",PGL],
  ["melenchon","Construire 200 000 logements publics par an pendant 5 ans ; geler les loyers puis les encadrer partout, à la baisse dans les grandes villes ; relever la "+T("sru","loi SRU")+" à 30 % ; limiter à 5 les logements transmissibles par héritage.","Poligraph, L'Avenir en commun (nov. 2026) et plan BTP-logement de LFI",PGL],
- ["glucksmann","Fonds national pour aider les collectivités à acheter du foncier et y développer du logement abordable ; programme « Logement d'abord » ; abroger la loi Kasbarian.","Place publique, Acte I (2026)",PL],
+ ["glucksmann","Fonds national pour aider les collectivités à acheter du foncier et y développer du logement abordable ; programme « Logement d'abord » ; abroger la loi Kasbarian.","Place publique, Acte I (juin 2025)",PL],
  ["philippe","4 millions de logements en dix ans (400 000 par an) ; un prêt à taux zéro à la naissance de chaque enfant ; plus de frais de notaire sur le premier achat des moins de 35 ans.","edouardphilippe.fr (nov. 2026)","https://www.edouardphilippe.fr/programme/logement"],
  ["attal","Jusqu'à 500 000 logements supplémentaires par surélévation ; priorité de logement social pour les métiers en tension.","Poligraph, programme Renaissance (2025)",PGL],
  ["retailleau","Revenir à 450 000 logements par an ; abroger le Zéro artificialisation nette (ZAN) ; supprimer les interdictions de louer fondées sur le DPE.","Poligraph, programme LR (mai 2026)",PGL],
@@ -36,7 +36,7 @@ const THEMES=[
 {id:"sante",name:"Santé",look:[["Accès","Déserts médicaux, délais, distance aux urgences."],["Financement","Sécu, mutuelles, "+T("ondam","ONDAM")+", hôpital public vs privé."],["Soignants","Où les trouver, en combien de temps ? On ne forme pas un médecin en 5 ans."],["Prévention","Part du curatif vs prévention et santé-environnement."]],
  ms:[["le_pen","Plan d'urgence santé de 20 Md€ ; arrêter les fermetures de lits et de maternités.","RN, 22 mesures",RN22,"old"],
  ["melenchon",T("secu100","« 100 % Sécu »")+" ; urgences, maternité ou EHPAD public à moins de 30 minutes de chaque Français.","L'Avenir en commun, éd. 2027 (nov. 2026)",AEC+"le-gout-du-futur-aux-nouvelles-frontieres-de-l-humanite/chapitre4/"],
- ["glucksmann","Sortir de la "+T("t2a","tarification à l'acte")+" à l'hôpital, lutter contre la financiarisation ; plan de prévention hors ONDAM.","Place publique, Acte I (2026)",PL],
+ ["glucksmann","Sortir de la "+T("t2a","tarification à l'acte")+" à l'hôpital, lutter contre la financiarisation ; plan de prévention hors ONDAM.","Place publique, Acte I (juin 2025)",PL],
  ["philippe","Ne pas réduire les dépenses de santé mais « mieux dépenser », grâce à la prévention et aux technologies.","edouardphilippe.fr (nov. 2026)","https://www.edouardphilippe.fr/programme/comptes-publics"],
  ["zemmour","Recruter sur 5 ans 1 000 médecins salariés par l'État dans les déserts médicaux.","Programme 2022","https://assets.nationbuilder.com/themes/61c071ce4764e8b1483d1a8c/attachments/original/1648220408/programme_eric_zemmour_presidentielle_2022.pdf?1648220408","old"],
  ["roussel","Aller vers le « 100 % Sécurité sociale ».","Lettre aux soignants (2026)","https://assets.nationbuilder.com/pcf/pages/44149/attachments/original/1789976358/lettre_aux_soignants.pdf"],
@@ -46,13 +46,13 @@ const THEMES=[
 {id:"retraites",name:"Retraites",look:[["Âge et durée","Qui part quand, avec combien d'annuités ?"],["Équilibre financier","Comment le système reste payé : cotisations, impôts, déficit ?"],["Les jeunes","Effet sur la pension future des actifs d'aujourd'hui."],["Modèle",T("repart","Répartition")+" ou part de "+T("capi","capitalisation")+"."]],
  ms:[["le_pen","Retraite à 60 ans pour ceux qui ont commencé avant 20 ans, avec 40 annuités.","RN, 22 mesures",RN22,"old"],
  ["melenchon","Abroger les 64 ans ; retraite à 60 ans à taux plein avec 40 annuités.","L'Avenir en commun, éd. 2027 (nov. 2026)",AEC+"mettre-en-securite-sociale/chapitre1/"],
- ["glucksmann","Abroger la réforme de 2023.","Place publique, Acte I (2026)",PL]]},
+ ["glucksmann","Abroger la réforme de 2023.","Place publique, Acte I (juin 2025)",PL]]},
 {id:"solidarite",name:"Solidarité & protection sociale",look:[["Montant et ciblage","Qui reçoit quoi, à partir de quel seuil ?"],["Conditions","Activité, nationalité, durée de résidence."],["Non-recours","Une part des ayants droit ne demande pas l'aide. La mesure le corrige-t-elle ?"],["Incitation au travail","Gagne-t-on toujours plus en reprenant un emploi ?"]],
  ms:[["retailleau","« RIA socle » de 300 € par mois pour un adulte de moins de 65 ans sans activité ni revenu, en situation régulière.","LR, « Travail gagnant » (déc. 2025)","https://republicains.fr/wp-content/uploads/2026/01/51705_LesRepublicains_Brochures_A5-40P_DEF.pdf"]]},
 {id:"energie",name:"Énergie & environnement",look:[["Émissions","Combien de CO₂ évité, et d'ici quand ?"],["Coût et facture","Pour l'État et pour les ménages."],["Délai réel","Un "+T("epr2","EPR2")+" ou un réseau de transport ne se construit pas en 5 ans."],["Dépendances","Gaz importé, uranium, panneaux et batteries."]],
  ms:[["le_pen","Arrêter l'éolien et démanteler progressivement les parcs ; relancer nucléaire, hydroélectricité, hydrogène.","RN, 22 mesures",RN22,"old"],
  ["melenchon","Baisser de 65 % les émissions de gaz à effet de serre d'ici 2033 ; planification écologique.","L'Avenir en commun, éd. 2027 (nov. 2026)",AEC+"pour-une-bifurcation-ecologique-et-sociale/chapitre1/"],
- ["glucksmann","Grande loi Climat : -90 % en 2040, neutralité en 2050 ; loi anti fast-fashion, score carbone obligatoire.","Place publique, Acte I (2026)",PL],
+ ["glucksmann","Grande loi Climat : -90 % en 2040, neutralité en 2050 ; loi anti fast-fashion, score carbone obligatoire.","Place publique, Acte I (juin 2025)",PL],
  ["philippe","8 EPR de plus que les 6 déjà prévus ; renouvelables là où elles sont efficaces ; électrifier massivement les usages ; renforcer le prix du carbone aux frontières de l'UE.","edouardphilippe.fr (nov. 2026)","https://www.edouardphilippe.fr/programme/energie"],
  ["attal","Tripler le rythme de baisse des émissions (de 1,8 % à 5 % par an) ; rénovation thermique massive.","attalpresident.fr (2026)","https://attalpresident.fr/programme/dette-ecologique"],
  ["retailleau","8 EPR2 supplémentaires si les 6 premiers avancent bien ; abroger le volet électricité de la "+T("ppe","PPE 3")+" et stopper les appels d'offres solaire et éolien en mer.","LR, livret « Électricité » (2026)","https://republicains.fr/wp-content/uploads/2026/05/LR_Electricite_vFF070626.pdf"],

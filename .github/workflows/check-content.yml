@@ -20,6 +20,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+
+      # pdftotext, pour relire les sources en PDF (absent par défaut sur ubuntu-latest).
+      - name: Installer pdftotext
+        run: sudo apt-get install -y --no-install-recommends poppler-utils
       - name: Contrôles bloquants (sans réseau)
         run: python3 scripts/check_content.py --offline
       - name: Sources et liens en ligne (avertissements)
