@@ -118,16 +118,16 @@ const AXES=[
 const PMETA={
  melenchon:{p:"La France insoumise",col:"#c9283e",fam:"Gauche radicale"},
  roussel:{p:"Parti communiste français",col:"#c4001a",fam:"Gauche communiste"},
- ruffin:{p:"Debout",col:"#e0623a",fam:"Gauche"},
- tondelier:{p:"Les Écologistes",col:"#2a9157",fam:"Gauche écologiste"},
  glucksmann:{p:"Place publique",col:"#d93a7c",fam:"Gauche sociale-démocrate"},
+ devillepin:{p:"La France humaniste",col:"#7a5c99",fam:"Gaulliste, se dit transversal"},
  attal:{p:"Renaissance",col:"#d9a400",fam:"Centre"},
  philippe:{p:"Horizons",col:"#1b6fb5",fam:"Centre droit"},
  retailleau:{p:"Les Républicains",col:"#2a55a8",fam:"Droite"},
+ lisnard:{p:"Nouvelle Énergie",col:"#3a8fb7",fam:"Droite libérale"},
  le_pen:{p:"Rassemblement national",col:"#0d378a",fam:"Extrême droite"},
  zemmour:{p:"Reconquête",col:"#1b2a4a",fam:"Extrême droite"}
 };
-const CORD=["melenchon","roussel","ruffin","tondelier","glucksmann","attal","philippe","retailleau","le_pen","zemmour"];
+const CORD=["melenchon","roussel","glucksmann","devillepin","attal","philippe","retailleau","lisnard","le_pen","zemmour"];
 let CM={mode:"cand",flip:{},filtre:"all"};
 function axisScore(c,ax){let s=0,n=0;for(const [q,o] of Object.entries(ax.q)){const qq=Q.find(x=>x.qid===q);if(!qq)continue;const p=qq.pos[c];if(p==null)continue;s+=p*o;n++}return n?[s/(2*n),n]:[null,0]}
 function cardData(c){

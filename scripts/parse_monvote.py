@@ -2,7 +2,7 @@
 import json, re, html
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
-LAB = {"Tout à fait pour": 2, "Plutôt pour": 1, "Neutre / partagé": 0, "Plutôt contre": -1, "Tout à fait contre": -2}
+LAB = {"Tout à fait pour": 2, "Plutôt pour": 1, "Neutre / partagé": 0, "Neutre / nuancé": 0, "Plutôt contre": -1, "Tout à fait contre": -2}
 s = (ROOT / "raw/monvote/donnees.html").read_text(encoding="utf-8")
 blocks = [b for b in s.split('<div class="donnees-question')[1:] if "data-qid=" in b[:300]]
 out = []
