@@ -429,6 +429,8 @@ function renderMethode(){
  <li><b>Les mesures phares sont partielles</b> : les pages de mesures de Poligraph sont protégées contre les accès automatisés.</li>
  <li><b>Les bases citoyennes peuvent être incomplètes</b> : l'absence d'une affaire ou d'un fact-check ne prouve rien.</li>
  <li><b>Certaines mesures datent de 2022 ou 2024</b> (étiquette jaune) et n'ont pas forcément été reprises pour 2027.</li></ul></div>
+ <div class="card"><h3>Mesure d'audience</h3>
+ <p>Le site compte ses visites avec <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>, un outil libre qui ne dépose aucun cookie, ne suit pas les visiteurs d'un site à l'autre et ne garde pas l'adresse IP. Il enregistre seulement la page vue, le site d'où l'on vient, le type de navigateur et d'écran et le pays. Tes réponses aux questions restent dans ton navigateur : elles ne sont jamais envoyées.</p></div>
  <div class="card"><h3>Une erreur, une source manquante ?</h3>
  <p>Le code et les données sont publics. Signale une erreur en ouvrant une <a href="${REPO}/issues" target="_blank" rel="noopener">issue sur GitHub</a>, ou préviens-moi directement. Pour une erreur de position d'un candidat, le plus efficace est de la signaler aussi à <a href="https://monvote2027.fr/contact" target="_blank" rel="noopener">MonVote2027</a>.</p>
  <p class="src">Code source : <a href="${REPO}" target="_blank" rel="noopener">${REPO.replace("https://","")}</a></p></div>`;
@@ -463,7 +465,14 @@ function show(v,push=true){
  const url=v==="accueil"?location.pathname+location.search:"#"+v;
  if(push&&history.pushState&&(location.hash||"#accueil")!=="#"+v)history.pushState(null,"",url);
  document.body.classList.toggle("home",v==="accueil");if(v==="accueil"&&typeof parcoursBuild==="function"){parcoursRefresh();requestAnimationFrame(parcoursBuild)}
- if(v==="votes")renderEP();if(v==="duel")renderDuel()}
+ if(v==="votes")renderEP();if(v==="duel")renderDuel();
+ compterVue(v)}
+/* Mesure d'audience (GoatCounter, sans cookie), seulement sur le site public : build_page.py y ajoute le script.
+   Le site tient sur une page : count.js compte l'arrivée, puis chaque changement de vue est compté à part,
+   avec la vue comme chemin (/votes, /fiche-lisnard…). La première vue n'est pas recomptée. */
+let vueInitiale=true;
+function compterVue(v){if(vueInitiale){vueInitiale=false;return}
+ const gc=window.goatcounter;if(gc&&gc.count)gc.count({path:v==="accueil"?"/":"/"+v})}
 document.querySelector("nav.tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-g]");if(!b)return;const grp=NAV.find(n=>n.g===b.dataset.g);show(lastSub[grp.g]||grp.v[0][0]);window.scrollTo&&window.scrollTo(0,0)});
 document.getElementById("burger").addEventListener("click",()=>{const h=document.querySelector("header.top");h.classList.toggle("open");document.getElementById("burger").setAttribute("aria-expanded",h.classList.contains("open"))});
 document.addEventListener("click",e=>{const a=e.target.closest("[data-home]");if(a){e.preventDefault();show("accueil");window.scrollTo&&window.scrollTo(0,0)}});
