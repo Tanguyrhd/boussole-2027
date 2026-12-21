@@ -1062,7 +1062,7 @@ const PMETA={
  le_pen:{p:"Rassemblement national",col:"#0d378a",fam:"Extrême droite"},
  zemmour:{p:"Reconquête",col:"#1b2a4a",fam:"Extrême droite"}
 };
-const CORD=["melenchon","roussel","glucksmann","devillepin","attal","philippe","retailleau","lisnard","le_pen","zemmour"];
+const CORD=["melenchon","roussel","glucksmann","devillepin","attal","philippe","lisnard","retailleau","le_pen","zemmour"];
 let CM={mode:"cand",flip:{},filtre:"all"};
 function axisScore(c,ax){let s=0,n=0;for(const [q,o] of Object.entries(ax.q)){const qq=Q.find(x=>x.qid===q);if(!qq)continue;const p=qq.pos[c];if(p==null)continue;s+=p*o;n++}return n?[s/(2*n),n]:[null,0]}
 function cardData(c){
@@ -1145,7 +1145,7 @@ function renderCartes(){
  <div class="filters"><div class="fctl"><span class="mono">Afficher</span><div class="seg" role="group">${[["cand","Candidats"],["parti","Partis"]].map(([v,t])=>`<button data-cmode="${v}" aria-pressed="${CM.mode===v}">${t}</button>`).join("")}</div></div></div></div>
  <div class="hemi" role="group" aria-label="Hémicycle des candidats">`+HEMI_SVG+`${CORD.map(seatHTML).join("")}<div class="hemi-lab"><span>Gauche</span><span>Droite</span></div></div>
  <details class="block"><summary class="src">Comment les cartes sont calculées</summary>
- <p class="src"><b>Placement</b> : ordre gauche-droite habituel de la science politique, avec la famille politique indiquée sur chaque carte. Ce n'est pas un classement des candidats.</p>
+ <p class="src"><b>Placement</b> : ordre gauche-droite habituel de la science politique, avec la famille politique indiquée sur chaque carte. Pour Lisnard et Villepin, candidats sans place établie, l'ordre suit leurs positions moyennes sur les six axes des cartes : Villepin entre Glucksmann et Attal, Lisnard entre Philippe et Retailleau. Ce n'est pas un classement des candidats.</p>
  <p class="src"><b>Ce qui changerait</b> : parmi les 100 questions MonVote2027, celles où le candidat est « tout à fait pour » un changement par rapport à la situation actuelle (telle que décrite par MonVote), ou « tout à fait contre » ce qui existe déjà. On affiche les 5 où il se distingue le plus des autres candidats, avec au plus 2 par thème, puis rangées dans le même ordre de thèmes sur toutes les cartes. S'il en a moins de 3, on complète avec ses positions « plutôt pour » (marquées). Les libellés reprennent les phrases MonVote en version courte.</p>
  <p class="src"><b>Jauges</b> : moyenne de ses positions sur un groupe de questions (liste dans le code source), de la même façon pour tous. Le trait du milieu = position neutre. Une jauge résume une tendance, pas un programme.</p>
  <p class="src"><b>Famille politique</b> : classification courante en science politique et dans la presse. Le classement du RN à l'extrême droite par le ministère de l'Intérieur a été validé par le Conseil d'État en 2024.</p>
