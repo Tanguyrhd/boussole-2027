@@ -182,7 +182,7 @@ function renderEP(){
  const ch=PV.ch, P=pAvail(ch); if(!P.includes(PV.focus))PV.focus=P[0];
  const sub=PV.sub||"prox";
  const subnav=`<div class="subnav" role="tablist">${[["prox","Proximité entre partis"],["dit","Dit / a voté"]].map(([v,t])=>`<button role="tab" data-psub="${v}" aria-selected="${sub===v}">${t}</button>`).join("")}</div>`;
- const head=`<div class="block"><h2>Votes</h2><p class="lede">Comment chaque parti vote réellement : pas des déclarations, des votes inscrits au procès-verbal. Pour comparer deux candidats et leurs partis vote par vote, va dans <button class="linkbtn" data-goduel="1">Face à face</button>.</p></div>${subnav}`;
+ const head=`<div class="block"><h2>Votes</h2><p class="lede">Comment chaque parti vote réellement : pas des déclarations, des votes inscrits au procès-verbal. Choisis un parti pour voir avec qui il vote le plus, puis touche une barre pour voir les votes où les deux partis se séparent.</p></div>${subnav}`;
  if(sub==="dit"){
   box.innerHTML=head+`<div id="dit-vote">${ditVoteHTML()}</div>`;
   return}
@@ -190,7 +190,7 @@ function renderEP(){
  const nTot=ch==="an"?(AN.n[PV.theme]||0):pVotes().length;
  const others=P.filter(c=>c!==PV.focus).map(c=>[c,...pAgree(PV.focus,c)]).filter(x=>x[1]!=null).sort((x,y)=>y[1]-x[1]);
  const canDuel=c=>C.some(x=>x[0]===c);
- const bars=`<div class="pbars">${others.map(([c,r,n])=>`<button class="pbar" data-pduel="${c}" title="Comparer dans Face à face"><span class="pn">${pFull(c)}</span><span class="ptrack"><span class="pfill" style="width:${Math.round(r*100)}%"></span></span><span class="v">${Math.round(r*100)} %</span></button>`).join("")}</div>`;
+ const bars=`<div class="pbars">${others.map(([c,r,n])=>`<button class="pbar" data-pcmp="${c}" aria-expanded="${PV.cmp===c}"><span class="pn">${pFull(c)}</span><span class="ptrack"><span class="pfill" style="width:${Math.round(r*100)}%"></span></span><span class="v">${Math.round(r*100)} %</span></button>`).join("")}</div>`;
  const cell=(a,b)=>{if(a===b)return '<td class="mx-self">—</td>';const [r,n]=pAgree(a,b);return r==null?'<td>·</td>':`<td style="background:color-mix(in srgb,var(--pos) ${Math.round(Math.max(0,Math.min(1,(r-0.2)/0.75))*100)}%,var(--surface))${r>0.7?";color:var(--bg)":""}" title="${pName(a)} / ${pName(b)} : ${Math.round(r*100)} % sur ${n} votes">${Math.round(r*100)}</td>`};
  const matrix=`<div class="tbl"><table class="mx"><thead><tr><th></th>${P.map(d=>`<th>${pName(d)}</th>`).join("")}</tr></thead><tbody>${P.map(a=>`<tr><th>${pName(a)}</th>${P.map(b=>cell(a,b)).join("")}</tr>`).join("")}</tbody></table></div>`;
  const missing=ch==="an"?"Reconquête, Nouvelle Énergie (Lisnard) et La France humaniste (Villepin) n'ont pas de groupe à l'Assemblée.":"Le PCF, Nouvelle Énergie (Lisnard) et La France humaniste (Villepin) n'ont pas d'eurodéputé.";
@@ -199,11 +199,15 @@ function renderEP(){
  <div class="block" id="p-qui"><h3>Avec qui vote ce parti ?</h3>
  <div class="chips" role="group" aria-label="Choisir un parti">${P.map(c=>`<button class="chip" data-pfocus="${c}" aria-pressed="${PV.focus===c}">${pName(c)}</button>`).join("")}</div>
  <p class="agree">${pName(PV.focus)} vote comme…</p>${bars}
- <p class="src">Part des votes où les deux partis ont eu la même position (pour, contre ou abstention). Deux oppositions votent souvent « contre » ensemble, pour des raisons opposées : un fort accord ne veut pas dire mêmes idées. Clique sur une barre pour comparer ces deux partis dans Face à face.</p>
+ <p class="src">Part des votes où les deux partis ont eu la même position (pour, contre ou abstention). Deux oppositions votent souvent « contre » ensemble, pour des raisons opposées : un fort accord ne veut pas dire mêmes idées. Touche une barre pour voir, juste en dessous, les votes où ces deux partis se séparent.</p>${PV.cmp&&PV.cmp!==PV.focus&&P.includes(PV.cmp)?cmpHTML(PV.focus,PV.cmp,ch):""}
  <details><summary class="src">Voir tous les partis d'un coup (tableau)</summary>${matrix}<p class="src">Partis rangés de la gauche vers la droite. Plus la case est foncée, plus ils votent pareil.</p></details></div>
  <p class="src">${ch==="an"?`Position de chaque groupe sur ${nTot.toLocaleString("fr-FR")} scrutins publics depuis juillet 2022, amendements compris (open data de l'Assemblée nationale). Glucksmann : Place publique siège dans le groupe socialiste.`:`Position majoritaire des eurodéputés français de chaque parti sur ${nTot.toLocaleString("fr-FR")} votes finaux depuis 2019 (HowTheyVote.eu, licence ODbL).`} ${missing}</p>`;
 }
-/* votes de deux partis, rangés par thème (utilisé dans Face à face) */
+/* Dans Votes : les votes où deux partis se séparent, affichés sous les barres (on reste sur la page). */
+function cmpHTML(a,b,ch){const d=partyDiff(a,b,ch);
+ return `<div class="card pcmp" id="pcmp"><div class="pcmp-h"><h3>Où ${pName(a,ch)} et ${pName(b,ch)} votent différemment</h3><button class="btn ghost" data-pcmp="${b}">Fermer</button></div>
+ <p class="src">${d.n} vote${d.n>1?"s":""} où l'un a voté pour, contre ou s'est abstenu, et l'autre autrement. Rangés par thème : ouvre un thème pour les voir.</p>${d.cards||'<p class="src">Aucun vote où ils se séparent.</p>'}</div>`}
+/* votes de deux partis, rangés par thème (utilisé dans Votes et dans Face à face) */
 function partyDiff(a,b,ch){
  const vs=pVotes(ch,"all").filter(v=>{const x=pPos(v,a,ch),y=pPos(v,b,ch);return x!=null&&y!=null&&x!==y});
  const ths=[...THEMES.map(t=>t.id),"autre"];
@@ -543,8 +547,9 @@ document.addEventListener("click",e=>{
  const fy=e.target.closest("[data-fcyear]");if(fy){FF.year=FF.year===fy.dataset.fcyear?"all":fy.dataset.fcyear;renderFC();return}
  if(e.target.id==="ff-reset"){FF={...FF,cand:"all",verdict:"all",fc:"all",year:"all",sujet:"all"};renderFC();return}
  const fs=e.target.closest("[data-fcsujet]");if(fs){FF.sujet=FF.sujet===fs.dataset.fcsujet?"all":fs.dataset.fcsujet;renderFC();return}
- const pch=e.target.closest("[data-pch]");if(pch){PV.ch=pch.dataset.pch;PV.theme="all";PV.n=20;renderEP();return}
- const pf=e.target.closest("[data-pfocus]");if(pf){PV.focus=pf.dataset.pfocus;renderEP();return}
+ const pch=e.target.closest("[data-pch]");if(pch){PV.ch=pch.dataset.pch;PV.theme="all";PV.n=20;PV.cmp=null;renderEP();return}
+ const pf=e.target.closest("[data-pfocus]");if(pf){PV.focus=pf.dataset.pfocus;PV.cmp=null;renderEP();return}
+ const pcm=e.target.closest("[data-pcmp]");if(pcm){const c=pcm.dataset.pcmp;PV.cmp=PV.cmp===c?null:c;renderEP();if(PV.cmp){const k=document.getElementById("pcmp");if(k)k.scrollIntoView({behavior:"smooth",block:"start"})}return}
  const psub=e.target.closest("[data-psub]");if(psub){PV.sub=psub.dataset.psub;renderEP();return}
  const pdu=e.target.closest("[data-pduel]");if(pdu){DU={...DU,a:PV.focus,b:pdu.dataset.pduel,f:"all",open:null};renderDuel();show("duel");const k=document.querySelector("#v-duel .card:last-of-type");if(k)k.scrollIntoView();return}
  if(e.target.closest("[data-goduel]")){show("duel");return}

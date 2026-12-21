@@ -15,7 +15,7 @@ h1,h2,h3,h4{font-stretch:100%;letter-spacing:-.01em}
 h2{font-size:1.75rem}
 .ptitle{font-size:clamp(2.1rem,4.5vw,3rem);font-weight:800;line-height:1.05}
 a{color:var(--ink);text-underline-offset:3px}
-.lede{font-size:1.1rem;max-width:62ch}
+.lede{font-size:1.1rem;max-width:none}
 /* plus de libellés en capitales espacées */
 .mono,.grplab,.cst,.cth,.mine .lbl,.dv-lab,.dgh,.jfam,.st,.tag,.badge-type,.posb,.lab,.col .lab,.lvl .badge{text-transform:none!important;letter-spacing:0!important}
 .mono{font-size:.9rem}
@@ -214,4 +214,11 @@ body.home .footlinks{margin-top:30px}
  .prr{grid-template-columns:96px minmax(0,1fr) 46px}
 }
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.hint i{animation:none}.sign b,.prr .t i{transition:none}}
+</style>
+<style>
+/* Votes : comparaison de deux partis sous les barres */
+.pbar[aria-expanded="true"]{background:var(--mid);outline:1px solid var(--ink)}
+.pcmp{margin-top:16px;scroll-margin-top:84px}
+.pcmp-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.pcmp .dcard{margin-top:8px}
 </style>
