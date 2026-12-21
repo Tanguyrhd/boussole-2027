@@ -1,0 +1,56 @@
+# Rafraîchit les données chaque lundi et propose le résultat dans une PR à relire.
+# Rien n'est publié sans fusion manuelle : GitHub Pages sert docs/ de main.
+name: Rafraîchir les données
+
+on:
+  schedule:
+    - cron: "0 5 * * 1"   # lundi 5 h UTC (6 h à Paris en hiver, 7 h en été)
+  workflow_dispatch:       # bouton « Run workflow » dans l'onglet Actions
+
+permissions:
+  contents: write          # pousser la branche auto/donnees
+  pull-requests: write     # ouvrir ou mettre à jour la PR
+
+concurrency:
+  group: refresh-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      # Python 3 est déjà installé sur ubuntu-latest ; le pipeline n'utilise que la bibliothèque standard.
+      - name: Télécharger et reconstruire
+        run: bash run_all.sh
+
+      # Échoue (et GitHub envoie un e-mail) si une source a cassé : candidat sans positions, fichier qui fond...
+      - name: Contrôler et résumer
+        id: check
+        run: python3 scripts/check_data.py --summary "$RUNNER_TEMP/resume.md"
+
+      - name: Afficher le résumé dans l'exécution
+        if: always()
+        run: cat "$RUNNER_TEMP/resume.md" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+
+      - name: Ouvrir ou mettre à jour la PR
+        if: steps.check.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BRANCH=auto/donnees
+          TITLE="Mise à jour des données ($(date -u +%F))"
+          { echo "PR ouverte automatiquement par le workflow « Rafraîchir les données ». À relire avant de fusionner."; echo; cat "$RUNNER_TEMP/resume.md"; } > "$RUNNER_TEMP/body.md"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git add docs
+          git commit -m "$TITLE"
+          git push --force origin "$BRANCH"
+          if [ "$(gh pr view "$BRANCH" --json state -q .state 2>/dev/null)" = "OPEN" ]; then
+            gh pr edit "$BRANCH" --title "$TITLE" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --base main --head "$BRANCH" --title "$TITLE" --body-file "$RUNNER_TEMP/body.md"
+          fi

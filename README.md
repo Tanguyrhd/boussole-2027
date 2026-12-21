@@ -49,6 +49,18 @@ git add docs && git commit -m "Mise à jour des données" && git push
 
 GitHub Pages sert le dossier `docs/` de la branche `main` (Settings > Pages). La mise en ligne prend une à deux minutes.
 
+### Mise à jour automatique
+
+Le workflow `.github/workflows/refresh.yml` relance `run_all.sh` chaque lundi à 5 h UTC (ou à la main : onglet Actions > « Rafraîchir les données » > Run workflow), puis `scripts/check_data.py` :
+
+- **contrôle** les données reconstruites et fait échouer l'exécution si une source a cassé (un candidat suivi avec moins de 90 % de positions, moins de 100 questions, une liste qui perd plus de 10 % de ses éléments) ;
+- **résume** les changements par rapport à `main` (positions MonVote, nouveaux votes AN et PE, fact-checks, affaires).
+
+S'il y a du nouveau, il ouvre (ou met à jour) une PR depuis la branche `auto/donnees`, avec ce résumé. Rien n'est publié tant que la PR n'est pas fusionnée.
+
+Réglage nécessaire une fois : Settings > Actions > General > Workflow permissions > cocher « Allow GitHub Actions to create and approve pull requests ».
+On peut lancer le contrôle en local après `run_all.sh` : `python3 scripts/check_data.py`.
+
 ## Choix de méthode et limites connues
 
 - **Positions** : celles de MonVote2027 (5 niveaux, −2 à +2). Une position peut mélanger des sources de dates différentes, et parfois les déclarations d'un proche (Bardella pour Le Pen). Les citations sont des résumés, à vérifier à la source.
