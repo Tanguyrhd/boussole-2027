@@ -96,7 +96,7 @@ const PROG={
  devillepin:{st:"complet",note:"« Réussir à nouveau » : 258 propositions en quatre parties, publiées le 20 novembre 2026 avec sa déclaration de candidature.",docs:[["Le programme sur lafrancehumaniste.fr","https://lafrancehumaniste.fr/programme/reussir-a-nouveau/"],["Résumé de LCP (20/11/2026)",LCP_VIL]]}
 };
 
-/* Le programme d'un candidat : affiché sous sa carte, dans la fenêtre qui s'ouvre depuis l'hémicycle. */
+/* Le programme d'un candidat : une section de sa fiche. */
 function progMeasures(c){return THEMES.map(t=>[t,t.ms.filter(m=>m[0]===c)])}
 function progPill(c){const p=PROG[c];return p?`<span class="tag ${PST[p.st][1]}">${PST[p.st][0]}</span>`:""}
 function progHTML(c){
@@ -109,13 +109,6 @@ function progHTML(c){
  <p class="src">Mesures résumées à partir des sources citées, au 21 décembre 2026 (${esc(party)}). Les programmes évoluent jusqu'à l'élection : vérifie la source avant de citer un candidat.</p>
  <p><button class="linkbtn" data-progcmp="1">Comparer avec les autres candidats, thème par thème</button></p></div>`;
 }
-/* Sous l'hémicycle : où en est le programme de chacun, un clic ouvre sa fiche. */
-function progStrip(){
- return `<div class="block"><h3>Où en sont les programmes</h3>
- <div class="legend"><span><span class="tag ok">${PST.complet[0]}</span> document complet</span><span><span class="tag old">${PST.partiel[0]}</span> mesures publiées par morceaux</span><span><span class="tag thin">${PST.aucun[0]}</span> déclarations seulement</span></div>
- <div class="pgpick" role="group" aria-label="Programmes des candidats">${CORD.map(id=>{const k=progMeasures(id).reduce((s,[,l])=>s+l.length,0),c=C.find(x=>x[0]===id);return `<button class="pgc" data-copen="${id}"><b>${c[1]}</b><span class="fam">${esc(c[2])}</span>${progPill(id)}<span class="mono pgn">${k} mesure${k>1?"s":""}</span></button>`}).join("")}</div>
- <p class="src">Clique sur un candidat pour ouvrir sa fiche : sa carte, puis tout son programme, thème par thème, avec les sources.</p></div>`;
-}
 document.addEventListener("click",e=>{
- if(e.target.closest("[data-progcmp]")){closeCard();show("themes");window.scrollTo&&window.scrollTo(0,0)}
+ if(e.target.closest("[data-progcmp]")){show("themes");window.scrollTo&&window.scrollTo(0,0)}
 });
