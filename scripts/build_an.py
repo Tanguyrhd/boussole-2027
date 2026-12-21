@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 GRP = {"PO800520": "le_pen", "PO845401": "le_pen", "PO800490": "melenchon", "PO845413": "melenchon",
        "PO800496": "glucksmann", "PO830170": "glucksmann", "PO845419": "glucksmann",
        "PO800538": "attal", "PO845407": "attal", "PO800514": "philippe", "PO845470": "philippe",
-       "PO800508": "retailleau", "PO845425": "retailleau", "PO800526": "tondelier", "PO845439": "tondelier",
+       "PO800508": "retailleau", "PO845425": "retailleau",
        "PO800502": "roussel", "PO845514": "roussel"}
 POS = {"pour": 1, "contre": -1, "abstention": 0}
 # thèmes : motifs sur l'intitulé du dossier législatif et le titre du scrutin (même découpage que le site)

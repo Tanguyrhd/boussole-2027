@@ -21,8 +21,8 @@ CANDIDATS = {  # slug Poligraph : slug MonVote2027
     "marine-le-pen": "le-pen", "jean-luc-melenchon": "melenchon",
     "raphael-glucksmann": "glucksmann", "edouard-philippe": "philippe",
     "gabriel-attal": "attal", "bruno-retailleau": "retailleau",
-    "eric-zemmour": "zemmour", "marine-tondelier": "tondelier",
-    "fabien-roussel": "roussel", "francois-ruffin": "ruffin",
+    "eric-zemmour": "zemmour", "fabien-roussel": "roussel",
+    "david-lisnard": "lisnard", "dominique-de-villepin": "devillepin",
 }
 _THEMES_POLIGRAPH = ["logement-urbanisme", "sante", "emploi-travail", "retraites",
           "solidarites-protection-sociale", "economie-budget", "environnement-energie",
