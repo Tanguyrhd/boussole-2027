@@ -32,8 +32,7 @@ const MS_ADD={
   ["retailleau","Supprimer le droit du sol par une révision de la Constitution soumise à référendum ; expulsion obligatoire de tout étranger condamné ou menaçant l'ordre public.","Poligraph, programme de candidature (sept. 2026)",PGI],
   ["zemmour","Renvoyer 2 millions de personnes en 5 ans, pour une « immigration négative » ; renvoyer tous les délinquants étrangers.","Poligraph, interviews et discours (nov.-déc. 2026)",PGI],
   ["lisnard","Immigration choisie par quotas, qui diviserait par huit le nombre de titres de séjour délivrés.","LCP, 14/12/2026",LCP_LIS],
-  ["devillepin","Un « livre blanc de l'immigration », puis une loi de programmation sur plusieurs années.","Programme « Réussir à nouveau » (LCP, 20/11/2026)",LCP_VIL],
-  ["tondelier","Régulariser travailleurs, étudiants et parents d'enfants scolarisés selon des critères de résidence, de famille et d'activité.","Les Écologistes, juillet 2026",ECO+"#page=179"]],
+  ["devillepin","Un « livre blanc de l'immigration », puis une loi de programmation sur plusieurs années.","Programme « Réussir à nouveau » (LCP, 20/11/2026)",LCP_VIL]],
  instit:[["le_pen","Supprimer une large partie des agences et autorités administratives.","Poligraph, programme RN (sept. 2024)",PGINS,"old"],
   ["melenchon","Convoquer une Assemblée constituante pour passer à la 6e République, puis soumettre la nouvelle Constitution à référendum.","Poligraph, L'Avenir en commun (nov. 2026)",PGINS],
   ["glucksmann","Créer une « Assemblée citoyenne du futur » de citoyens tirés au sort.","Poligraph, Place publique (mars 2026)",PGINS],
@@ -43,9 +42,7 @@ const MS_ADD={
   ["zemmour","Référendum sur la politique migratoire ; gouvernement réduit à 10 ministres.","Poligraph, interview et discours (nov. 2026)",PGINS],
   ["roussel","Convention citoyenne des personnes handicapées, pour leur donner la parole et le pouvoir d'agir.","Poligraph, programme PCF (déc. 2025)",PGINS],
   ["lisnard","Référendums sur l'immigration, l'organisation territoriale ou la justice des mineurs, grâce à un article 11 élargi ; généraliser la règle « le silence de l'administration vaut accord ».","LCP, 14/12/2026",LCP_LIS],
-  ["devillepin","Droit de vote à 16 ans ; référendums réguliers ; un Conseil des communes chaque mois.","Programme « Réussir à nouveau » (LCP, 20/11/2026)",LCP_VIL],
-  ["tondelier","Proportionnelle intégrale aux législatives, sans prime majoritaire, dans des circonscriptions régionales.","Poligraph, Les Écologistes (juillet 2026)",PGINS],
-  ["ruffin","Loi de « séparation de l'argent et de l'État » ; rendre publiques les rencontres des décideurs (qui a été reçu, sur quel sujet).","Poligraph, propositions de candidature (juillet 2026)",PGINS]],
+  ["devillepin","Droit de vote à 16 ans ; référendums réguliers ; un Conseil des communes chaque mois.","Programme « Réussir à nouveau » (LCP, 20/11/2026)",LCP_VIL]],
  securite:[["le_pen","Peines planchers pour les récidivistes.","Poligraph, programme RN (juin 2024)",PGS,"old"],
   ["melenchon","Renforcer l'indépendance de la justice vis-à-vis de l'exécutif ; sortir de la logique du « tout carcéral ».","Poligraph, L'Avenir en commun (nov. 2026)",PGS],
   ["glucksmann","« Choc » de justice de proximité ; doubler le nombre de Maisons du droit et de la justice.","Poligraph, Place publique (mars 2026)",PGS],
@@ -54,9 +51,7 @@ const MS_ADD={
   ["retailleau","« Plan Vauban numérique » de cybersécurité piloté par une ANSSI renforcée.","Poligraph, programme LR (juillet 2026)",PGS],
   ["zemmour","Amende de 5 000 € pour les consommateurs de drogue.","Poligraph, interview et discours (nov.-déc. 2026)",PGS],
   ["roussel","Plus de pompiers et plus de matériel d'intervention.","Poligraph, discours de campagne (août 2026)",PGS],
-  ["lisnard","20 000 places de prison ; doubler les effectifs des tribunaux correctionnels.","LCP, 14/12/2026",LCP_LIS],
-  ["tondelier","9 000 postes de magistrats en dix ans.","Poligraph, Les Écologistes (juillet 2026)",PGS],
-  ["ruffin","Supprimer la Cour de justice de la République ; renforcer l'indépendance du parquet.","Poligraph, propositions de candidature (juillet 2026)",PGS]],
+  ["lisnard","20 000 places de prison ; doubler les effectifs des tribunaux correctionnels.","LCP, 14/12/2026",LCP_LIS]],
  monde:[["le_pen","Renforcer le contrôle des investissements étrangers dans les secteurs stratégiques ; faire de la lutte contre les ingérences étrangères une priorité.","Poligraph, programme RN (sept. 2024)",PGD,"old"],
   ["melenchon","Quitter immédiatement le commandement intégré de l'OTAN, puis l'organisation elle-même, par étapes.","Poligraph, L'Avenir en commun (nov. 2026)",PGD],
   ["glucksmann","Accélérer la production d'armement face au risque de guerre de haute intensité en Europe ; augmenter fortement la réserve opérationnelle.","Poligraph, Place publique (mars 2026)",PGD],
@@ -65,8 +60,7 @@ const MS_ADD={
   ["retailleau","« Bouclier constitutionnel » : faire primer, dans certains cas, le droit français sur le droit européen, surtout pour l'immigration et la sécurité.","Public Sénat, 03/09/2026",PS_RET],
   ["zemmour","Demander avec d'autres pays la division par deux du budget de la Commission européenne ; supprimer l'aide publique au développement.","Poligraph, débat télévisé (sept. 2026)",PGD],
   ["roussel","Sanctionner les Français qui s'installent dans les colonies israéliennes ; interdire les importations venant des territoires palestiniens occupés.","Poligraph, discours de campagne (août 2026)",PGD],
-  ["lisnard","Réviser l'article 55 de la Constitution pour que la souveraineté populaire prime sur les arrêts de la "+T("cedh","CEDH")+".","LCP, 14/12/2026",LCP_LIS],
-  ["tondelier","Un commandement militaire intégré européen, placé sous la tutelle du Conseil de l'UE.","Les Écologistes, juillet 2026",ECO+"#page=196"]],
+  ["lisnard","Réviser l'article 55 de la Constitution pour que la souveraineté populaire prime sur les arrêts de la "+T("cedh","CEDH")+".","LCP, 14/12/2026",LCP_LIS]],
  societe:[["le_pen","Priorité absolue au français, aux mathématiques et à l'histoire de France en primaire ; brevet transformé en examen d'orientation.","Poligraph, programme RN (sept. 2024)",PGE,"old"],
   ["melenchon","Scolarité obligatoire jusqu'à 18 ans.","Poligraph, L'Avenir en commun (nov. 2026)",PGE],
   ["glucksmann","Doubler le budget du programme européen de recherche Horizon Europe ; programme « France Libertés » pour faire de la France un refuge pour les scientifiques.","Poligraph, Place publique (mars 2026)",PGE],
@@ -76,8 +70,7 @@ const MS_ADD={
   ["retailleau","Préciser dans la Constitution la portée du principe de laïcité.","Poligraph, programme de candidature (sept. 2026)",PGSO],
   ["zemmour","Méthode syllabique, par cœur et calcul mental en primaire ; examen d'entrée en 6e ; abroger la loi Gayssot.","Poligraph, interviews et discours (nov. 2026)",PGE],
   ["roussel","Loi-cadre contre les violences sexuelles et sexistes, dotée de 3 Md€.","Poligraph, discours de campagne (août 2026)",PGSO],
-  ["lisnard","« Chèque éducation » : un crédit public qui suit l'école choisie par les parents.","LCP, 14/12/2026",LCP_LIS],
-  ["tondelier","Classes de primaire ramenées à 19 élèves en 2032.","Les Écologistes, juillet 2026",ECO+"#page=90"]]
+  ["lisnard","« Chèque éducation » : un crédit public qui suit l'école choisie par les parents.","LCP, 14/12/2026",LCP_LIS]]
 };
 const GAP_ADD={
  immig:"Roussel n'a aucune mesure immigration publiée sur Poligraph.",
@@ -100,9 +93,7 @@ const PROG={
  zemmour:{st:"aucun",note:"Aucun programme 2027 écrit trouvé. Ses mesures viennent d'interviews et de discours (septembre à décembre 2026), et pour le reste de ses programmes de 2022 et 2024 (étiquette jaune).",docs:[["Ses mesures sur Poligraph",PGI]]},
  roussel:{st:"partiel",note:"Pas de programme complet : un texte du PCF (décembre 2025), son discours de campagne du 26 août 2026 et des tracts.",docs:[["Discours du 40e congrès du PCF","https://www.pcf.fr/40e_congres_discours_de_cloture_de_fabien_roussel"]]},
  lisnard:{st:"partiel",note:"Pas encore de programme présidentiel complet : des livrets thématiques de son parti Nouvelle Énergie (santé, agriculture…) et les mesures détaillées à son meeting de Lyon le 13 décembre 2026.",docs:[["Résumé de LCP (14/12/2026)",LCP_LIS],["Livret Santé, Nouvelle Énergie","https://nouvelle-energie-media-prod.s3.fr-par.scw.cloud/media/legacy/2026/05/Livret-Sante-Nouvelle-Energie.pdf"]]},
- devillepin:{st:"complet",note:"« Réussir à nouveau » : 258 propositions en quatre parties, publiées le 20 novembre 2026 avec sa déclaration de candidature.",docs:[["Le programme sur lafrancehumaniste.fr","https://lafrancehumaniste.fr/programme/reussir-a-nouveau/"],["Résumé de LCP (20/11/2026)",LCP_VIL]]},
- tondelier:{st:"retire",note:"Retirée le 13 décembre 2026 au profit de Jean-Luc Mélenchon.",docs:[["Programme des Écologistes (juillet 2026)",ECO]]},
- ruffin:{st:"retire",note:"Retiré le 21 novembre 2026, sans consigne de vote.",docs:[["nouspresident.fr","https://nouspresident.fr/statut-travailleurs-essentiels/"]]}
+ devillepin:{st:"complet",note:"« Réussir à nouveau » : 258 propositions en quatre parties, publiées le 20 novembre 2026 avec sa déclaration de candidature.",docs:[["Le programme sur lafrancehumaniste.fr","https://lafrancehumaniste.fr/programme/reussir-a-nouveau/"],["Résumé de LCP (20/11/2026)",LCP_VIL]]}
 };
 
 let PR={c:null};
