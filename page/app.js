@@ -1,5 +1,8 @@
 function T(k,txt){return `<button class="term" data-k="${k}">${txt}</button>`}
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* « 2026-12-21 » (ou un horodatage ISO) → « 21 décembre 2026 ». UTC des deux côtés : sinon le jour recule d'un cran à l'ouest de Greenwich. */
+const dateFr=s=>{const d=new Date(String(s??"").slice(0,10)+"T00:00:00Z");
+ return isNaN(d)?"date inconnue":d.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).replace(/^1 /,"1er ")};
 const C=[["le_pen","Le Pen","RN"],["melenchon","Mélenchon","LFI"],["glucksmann","Glucksmann","Place publique"],["philippe","Philippe","Horizons"],["attal","Attal","Renaissance"],["retailleau","Retailleau","LR"],["zemmour","Zemmour","Reconquête"],["roussel","Roussel","PCF"],["lisnard","Lisnard","Nouvelle Énergie"],["devillepin","Villepin","La France humaniste"]];
 const NAME=Object.fromEntries(C.map(c=>[c[0],c[1]]));NAME.bardella="Bardella";
 const PGSLUG={le_pen:"marine-le-pen",melenchon:"jean-luc-melenchon",glucksmann:"raphael-glucksmann",philippe:"edouard-philippe",attal:"gabriel-attal",retailleau:"bruno-retailleau",zemmour:"eric-zemmour",roussel:"fabien-roussel",lisnard:"david-lisnard",devillepin:"dominique-de-villepin",bardella:"jordan-bardella"};
@@ -131,6 +134,8 @@ let affOpen=false, affMob=false;
 /* Score d'affinité : même calcul partout (Me situer, arrivée du parcours). Renvoie [[ligne de C, score 0-1 ou null], …] du plus proche au plus éloigné. */
 function affinity(){const res=C.map(c=>{let num=0,den=0;Q.forEach(q=>{const u=S.a[q.qid],p=q.pos[c[0]];if(u===undefined||p==null)return;num+=4-Math.abs(u-p);den+=4});return [c,den?num/den:null]});
  return res.sort((a,b)=>(b[1]??-1)-(a[1]??-1))}
+/* Affichée sous le classement, partout où il apparaît (Me situer, arrivée du parcours). */
+const ECARTS="Quelques points d'écart ne veulent pas dire grand-chose\u00a0: regarde plutôt la tendance.";
 const nAnswered=()=>Object.keys(S.a).filter(k=>Q.some(q=>q.qid===k)).length;
 function renderAff(){
  const box=document.getElementById("aff-box");if(!box)return;
@@ -141,6 +146,7 @@ function renderAff(){
  let h=`<div class="aff-panel${affMob?" open":""}"><h3>Mon classement</h3><p class="src">${n} question${n>1?"s":""} répondue${n>1?"s":""} sur ${Q.length}</p>`;
  if(!n)h+=`<p class="aff-empty">Clique sur ton avis sous une question : les candidats se classeront ici, du plus proche au plus éloigné de toi.</p>`;
  else h+=`<div class="aff-bars">${res.map(([c,s],i)=>`<div class="abar"><span class="an">${c[1]}</span><span class="v">${pct(s)}</span><span class="track"><span class="fill" style="width:${s===null?0:Math.round(s*100)}%"></span></span></div>`).join("")}</div>
+ <p class="src">${ECARTS}</p>
  ${n<10?`<p class="src">Avec ${n} réponse${n>1?"s":""}, ce classement change encore beaucoup : réponds à une dizaine de questions au moins.</p>`:""}`;
  h+=`<details id="aff-det"${affOpen?" open":""}><summary class="src">Comment c'est calculé · sauvegarder</summary>
  <p class="src">Pour chaque question, plus ton avis est proche de celui du candidat, plus il marque de points. Toutes les questions comptent autant.</p>
@@ -415,7 +421,7 @@ function renderMethode(){
  <tr><td>Liste des 10 candidats</td><td>À la main</td></tr>
  <tr><td>Mesures phares, controverses, glossaire</td><td>À la main, avec contrôles automatiques des sources et des chiffres</td></tr>
  </tbody></table></div>
- <p class="src">Données téléchargées le ${esc(fetched||"?")}, page construite le ${esc(META.built_at||"?")}.</p></div>
+ <p class="src">Données téléchargées le ${dateFr(fetched)}, page construite le ${dateFr(META.built_at)}.</p></div>
  <div class="card"><h3>Comment le score d'affinité est calculé</h3>
  <p>Pour chaque question où tu as répondu et où le candidat a une position, l'écart entre vous va de 0 (même position) à 4 (de −− à ++). La question rapporte <span class="mono">4 − écart</span> points sur 4 ; toutes les questions comptent autant.</p>
  <p class="mono">score = Σ (4 − |toi − candidat|) ÷ (4 × nombre de questions)</p>
@@ -445,7 +451,7 @@ const NAV=[
  {g:"votes",v:[["votes","Votes"]]},
  {g:"probite",v:[["justice","Justice"],["factchecks","Fact-checks"],["controverses","Controverses"]]}];
 const VALIAS={programmes:"cartes",affinite:"themes"};
-const VIEWS=[...NAV.flatMap(n=>n.v.map(x=>x[0])),"methode","accueil","fiche"];
+const VIEWS=[...NAV.flatMap(n=>n.v.map(x=>x[0])),"methode","mentions","accueil","fiche"];
 const lastSub={};
 /* Accueil = parcours (adresse sans #). Une fiche candidat a sa propre adresse : #fiche-<id>.
    Chaque changement de vue entre dans l'historique, pour que le bouton Retour du navigateur marche. */
@@ -527,7 +533,7 @@ document.addEventListener("click",e=>{
 
 Promise.all(["questions","affaires","factchecks","meta","europarl","an"].map(n=>fetch(`data/${n}.json`).then(r=>{if(!r.ok)throw new Error(n);return r.json()})))
 .then(([q,a,f,m,ep,an])=>{Q=q;AFF=a;FC=f;META=m;EP=ep;AN=an;
- document.getElementById("stamp").textContent=`Données du ${m.built_at}.`;
+ document.getElementById("stamp").textContent=`Données du ${dateFr(m.built_at)}.`;
  renderCartes();renderThemes();renderEP();renderJustice();renderFC();renderContro();renderMethode();renderParcours();
  show((location.hash||"").slice(1)||"accueil",false);})
 .catch(err=>{document.getElementById("v-accueil").hidden=true;document.getElementById("v-themes").hidden=false;document.getElementById("v-themes").innerHTML=`<p class="note">Les données n'ont pas pu être chargées (${esc(err.message)}). Recharge la page ; si le problème persiste, les fichiers de données manquent dans la publication.</p>`});
