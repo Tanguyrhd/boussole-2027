@@ -679,7 +679,20 @@ body.home .footlinks{margin-top:30px}
 <section class="view" id="v-factchecks" hidden></section>
 <section class="view" id="v-controverses" hidden></section>
 <section class="view" id="v-methode" hidden></section>
-<p class="footlinks src"><button class="linkbtn" data-goview="methode">Méthode et sources</button> : d'où viennent les données, comment elles sont traitées, et ce que ce site ne sait pas faire. <span id="stamp"></span> 1er tour le 18 avril 2027, 2nd tour le 2 mai 2027.</p>
+<!-- Texte statique : il reste lisible même si les données ne se chargent pas. Base légale : loi n° 2004-575 (LCEN), art. 1-1, II. -->
+<section class="view" id="v-mentions" hidden>
+ <div class="block"><h2>Mentions légales</h2></div>
+ <div class="card"><h3>Éditeur</h3>
+ <p>Boussole 2027 est un site personnel, édité à titre non professionnel par un particulier. Il n'est affilié à aucun parti ni à aucun média.</p>
+ <p>Comme le permet l'<a href="https://www.legifrance.gouv.fr/loda/id/JORFTEXT000000801164/" target="_blank" rel="noopener">article 1-1, II de la loi n° 2004-575 du 21 juin 2004</a>, l'éditeur a choisi de rester anonyme. Seules les coordonnées de l'hébergeur sont donc publiées.</p></div>
+ <div class="card"><h3>Hébergeur</h3>
+ <p>GitHub, Inc. (service GitHub Pages)<br>88 Colin P. Kelly Jr. St.<br>San Francisco, CA 94107<br>États-Unis</p></div>
+ <div class="card"><h3>Signaler une erreur, demander une correction</h3>
+ <p>Ouvre une <a href="https://github.com/Tanguyrhd/boussole-2027/issues" target="_blank" rel="noopener">demande sur GitHub</a> (elle sera publique).</p></div>
+ <div class="card"><h3>Données personnelles</h3>
+ <p>Tes réponses aux questions restent dans ton navigateur. La mesure d'audience, sans cookie, est décrite dans <button class="linkbtn" data-goview="methode">Méthode</button>.</p></div>
+</section>
+<p class="footlinks src"><button class="linkbtn" data-goview="methode">Méthode et sources</button> : d'où viennent les données, comment elles sont traitées, et ce que ce site ne sait pas faire. <span id="stamp"></span> 1er tour le 18 avril 2027, 2nd tour le 2 mai 2027. <button class="linkbtn" data-goview="mentions">Mentions légales</button></p>
 </div>
 <div class="pmap" id="pmap" aria-label="Étapes du parcours"></div>
 
@@ -867,6 +880,8 @@ let affOpen=false, affMob=false;
 /* Score d'affinité : même calcul partout (Me situer, arrivée du parcours). Renvoie [[ligne de C, score 0-1 ou null], …] du plus proche au plus éloigné. */
 function affinity(){const res=C.map(c=>{let num=0,den=0;Q.forEach(q=>{const u=S.a[q.qid],p=q.pos[c[0]];if(u===undefined||p==null)return;num+=4-Math.abs(u-p);den+=4});return [c,den?num/den:null]});
  return res.sort((a,b)=>(b[1]??-1)-(a[1]??-1))}
+/* Affichée sous le classement, partout où il apparaît (Me situer, arrivée du parcours). */
+const ECARTS="Quelques points d'écart ne veulent pas dire grand-chose\u00a0: regarde plutôt la tendance.";
 const nAnswered=()=>Object.keys(S.a).filter(k=>Q.some(q=>q.qid===k)).length;
 function renderAff(){
  const box=document.getElementById("aff-box");if(!box)return;
@@ -877,6 +892,7 @@ function renderAff(){
  let h=`<div class="aff-panel${affMob?" open":""}"><h3>Mon classement</h3><p class="src">${n} question${n>1?"s":""} répondue${n>1?"s":""} sur ${Q.length}</p>`;
  if(!n)h+=`<p class="aff-empty">Clique sur ton avis sous une question : les candidats se classeront ici, du plus proche au plus éloigné de toi.</p>`;
  else h+=`<div class="aff-bars">${res.map(([c,s],i)=>`<div class="abar"><span class="an">${c[1]}</span><span class="v">${pct(s)}</span><span class="track"><span class="fill" style="width:${s===null?0:Math.round(s*100)}%"></span></span></div>`).join("")}</div>
+ <p class="src">${ECARTS}</p>
  ${n<10?`<p class="src">Avec ${n} réponse${n>1?"s":""}, ce classement change encore beaucoup : réponds à une dizaine de questions au moins.</p>`:""}`;
  h+=`<details id="aff-det"${affOpen?" open":""}><summary class="src">Comment c'est calculé · sauvegarder</summary>
  <p class="src">Pour chaque question, plus ton avis est proche de celui du candidat, plus il marque de points. Toutes les questions comptent autant.</p>
@@ -1181,7 +1197,7 @@ const NAV=[
  {g:"votes",v:[["votes","Votes"]]},
  {g:"probite",v:[["justice","Justice"],["factchecks","Fact-checks"],["controverses","Controverses"]]}];
 const VALIAS={programmes:"cartes",affinite:"themes"};
-const VIEWS=[...NAV.flatMap(n=>n.v.map(x=>x[0])),"methode","accueil","fiche"];
+const VIEWS=[...NAV.flatMap(n=>n.v.map(x=>x[0])),"methode","mentions","accueil","fiche"];
 const lastSub={};
 /* Accueil = parcours (adresse sans #). Une fiche candidat a sa propre adresse : #fiche-<id>.
    Chaque changement de vue entre dans l'historique, pour que le bouton Retour du navigateur marche. */
@@ -1802,6 +1818,7 @@ function pResult(){const n=nAnswered();
  const pct=s=>s===null?"—":Math.round(s*100)+" %";
  return `<p class="muted">D'après tes ${n} réponse${n>1?"s":""}${n>PQ.length?" (parcours et Me situer)":""} :</p>
  <div class="pres">${affinity().map(([c,s])=>`<div class="prr"><span>${c[1]}</span><span class="t"><i style="width:${s===null?0:Math.round(s*100)}%"></i></span><span class="v">${pct(s)}</span></div>`).join("")}</div>
+ <p class="muted">${ECARTS}</p>
  <p class="muted">${n<10?`Avec ${n} réponse${n>1?"s":""}, ce classement change encore beaucoup. `:""}<b>Ce classement ne dit pas pour qui voter</b>&nbsp;: il ignore le réalisme, le financement, les votes passés et la probité.</p>`}
 function renderParcours(){
  document.getElementById("v-accueil").innerHTML=`<svg id="route" aria-hidden="true"><path id="rbase" fill="none" stroke="#9aa0a7" stroke-width="6" stroke-dasharray="2 16" stroke-linecap="round"/><path id="rdone" fill="none" stroke="#ff6b35" stroke-width="6" stroke-linecap="round"/></svg>

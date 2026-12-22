@@ -42,6 +42,7 @@ function pResult(){const n=nAnswered();
  const pct=s=>s===null?"—":Math.round(s*100)+" %";
  return `<p class="muted">D'après tes ${n} réponse${n>1?"s":""}${n>PQ.length?" (parcours et Me situer)":""} :</p>
  <div class="pres">${affinity().map(([c,s])=>`<div class="prr"><span>${c[1]}</span><span class="t"><i style="width:${s===null?0:Math.round(s*100)}%"></i></span><span class="v">${pct(s)}</span></div>`).join("")}</div>
+ <p class="muted">${ECARTS}</p>
  <p class="muted">${n<10?`Avec ${n} réponse${n>1?"s":""}, ce classement change encore beaucoup. `:""}<b>Ce classement ne dit pas pour qui voter</b>&nbsp;: il ignore le réalisme, le financement, les votes passés et la probité.</p>`}
 function renderParcours(){
  document.getElementById("v-accueil").innerHTML=`<svg id="route" aria-hidden="true"><path id="rbase" fill="none" stroke="#9aa0a7" stroke-width="6" stroke-dasharray="2 16" stroke-linecap="round"/><path id="rdone" fill="none" stroke="#ff6b35" stroke-width="6" stroke-linecap="round"/></svg>

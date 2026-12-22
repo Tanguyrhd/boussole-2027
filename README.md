@@ -8,7 +8,7 @@ Page personnelle, non affiliée à un parti ni à un média. Elle porte `noindex
 
 ## Ce que contient le site
 
-Quatre onglets, certains avec des sous-onglets. Chaque vue garde son adresse (`#cartes`, `#themes`, `#duel`, `#votes`, `#justice`, `#factchecks`, `#controverses`, `#methode`) ; les anciennes adresses `#programmes` et `#affinite` renvoient vers `#cartes` et `#themes`. La structure est dans `NAV` (`page/app.js`).
+Quatre onglets, certains avec des sous-onglets. Chaque vue garde son adresse (`#cartes`, `#themes`, `#duel`, `#votes`, `#justice`, `#factchecks`, `#controverses`, `#methode`, `#mentions`) ; les anciennes adresses `#programmes` et `#affinite` renvoient vers `#cartes` et `#themes`. La structure est dans `NAV` (`page/app.js`).
 
 | Onglet | Sous-onglet | Contenu | Source principale |
 |---|---|---|---|
@@ -20,6 +20,7 @@ Quatre onglets, certains avec des sous-onglets. Chaque vue garde son adresse (`#
 | Probité | Fact-checks | Déclarations vérifiées dont le candidat est l'auteur direct, filtrables. | Poligraph |
 | Probité | Controverses | Polémiques classées par niveau de preuve. | curé à la main |
 | (bas de page) | Méthode | Sources, calculs, limites. | — |
+| (bas de page) | Mentions légales | Éditeur (anonyme, à titre non professionnel) et hébergeur. Texte statique dans `page/body.html`. | — |
 
 ## Pipeline de données
 

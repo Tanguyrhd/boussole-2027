@@ -134,6 +134,8 @@ let affOpen=false, affMob=false;
 /* Score d'affinité : même calcul partout (Me situer, arrivée du parcours). Renvoie [[ligne de C, score 0-1 ou null], …] du plus proche au plus éloigné. */
 function affinity(){const res=C.map(c=>{let num=0,den=0;Q.forEach(q=>{const u=S.a[q.qid],p=q.pos[c[0]];if(u===undefined||p==null)return;num+=4-Math.abs(u-p);den+=4});return [c,den?num/den:null]});
  return res.sort((a,b)=>(b[1]??-1)-(a[1]??-1))}
+/* Affichée sous le classement, partout où il apparaît (Me situer, arrivée du parcours). */
+const ECARTS="Quelques points d'écart ne veulent pas dire grand-chose\u00a0: regarde plutôt la tendance.";
 const nAnswered=()=>Object.keys(S.a).filter(k=>Q.some(q=>q.qid===k)).length;
 function renderAff(){
  const box=document.getElementById("aff-box");if(!box)return;
@@ -144,6 +146,7 @@ function renderAff(){
  let h=`<div class="aff-panel${affMob?" open":""}"><h3>Mon classement</h3><p class="src">${n} question${n>1?"s":""} répondue${n>1?"s":""} sur ${Q.length}</p>`;
  if(!n)h+=`<p class="aff-empty">Clique sur ton avis sous une question : les candidats se classeront ici, du plus proche au plus éloigné de toi.</p>`;
  else h+=`<div class="aff-bars">${res.map(([c,s],i)=>`<div class="abar"><span class="an">${c[1]}</span><span class="v">${pct(s)}</span><span class="track"><span class="fill" style="width:${s===null?0:Math.round(s*100)}%"></span></span></div>`).join("")}</div>
+ <p class="src">${ECARTS}</p>
  ${n<10?`<p class="src">Avec ${n} réponse${n>1?"s":""}, ce classement change encore beaucoup : réponds à une dizaine de questions au moins.</p>`:""}`;
  h+=`<details id="aff-det"${affOpen?" open":""}><summary class="src">Comment c'est calculé · sauvegarder</summary>
  <p class="src">Pour chaque question, plus ton avis est proche de celui du candidat, plus il marque de points. Toutes les questions comptent autant.</p>
@@ -448,7 +451,7 @@ const NAV=[
  {g:"votes",v:[["votes","Votes"]]},
  {g:"probite",v:[["justice","Justice"],["factchecks","Fact-checks"],["controverses","Controverses"]]}];
 const VALIAS={programmes:"cartes",affinite:"themes"};
-const VIEWS=[...NAV.flatMap(n=>n.v.map(x=>x[0])),"methode","accueil","fiche"];
+const VIEWS=[...NAV.flatMap(n=>n.v.map(x=>x[0])),"methode","mentions","accueil","fiche"];
 const lastSub={};
 /* Accueil = parcours (adresse sans #). Une fiche candidat a sa propre adresse : #fiche-<id>.
    Chaque changement de vue entre dans l'historique, pour que le bouton Retour du navigateur marche. */
