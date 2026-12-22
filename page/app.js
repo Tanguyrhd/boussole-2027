@@ -1,5 +1,8 @@
 function T(k,txt){return `<button class="term" data-k="${k}">${txt}</button>`}
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* « 2026-12-21 » (ou un horodatage ISO) → « 21 décembre 2026 ». UTC des deux côtés : sinon le jour recule d'un cran à l'ouest de Greenwich. */
+const dateFr=s=>{const d=new Date(String(s??"").slice(0,10)+"T00:00:00Z");
+ return isNaN(d)?"date inconnue":d.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).replace(/^1 /,"1er ")};
 const C=[["le_pen","Le Pen","RN"],["melenchon","Mélenchon","LFI"],["glucksmann","Glucksmann","Place publique"],["philippe","Philippe","Horizons"],["attal","Attal","Renaissance"],["retailleau","Retailleau","LR"],["zemmour","Zemmour","Reconquête"],["roussel","Roussel","PCF"],["lisnard","Lisnard","Nouvelle Énergie"],["devillepin","Villepin","La France humaniste"]];
 const NAME=Object.fromEntries(C.map(c=>[c[0],c[1]]));NAME.bardella="Bardella";
 const PGSLUG={le_pen:"marine-le-pen",melenchon:"jean-luc-melenchon",glucksmann:"raphael-glucksmann",philippe:"edouard-philippe",attal:"gabriel-attal",retailleau:"bruno-retailleau",zemmour:"eric-zemmour",roussel:"fabien-roussel",lisnard:"david-lisnard",devillepin:"dominique-de-villepin",bardella:"jordan-bardella"};
@@ -415,7 +418,7 @@ function renderMethode(){
  <tr><td>Liste des 10 candidats</td><td>À la main</td></tr>
  <tr><td>Mesures phares, controverses, glossaire</td><td>À la main, avec contrôles automatiques des sources et des chiffres</td></tr>
  </tbody></table></div>
- <p class="src">Données téléchargées le ${esc(fetched||"?")}, page construite le ${esc(META.built_at||"?")}.</p></div>
+ <p class="src">Données téléchargées le ${dateFr(fetched)}, page construite le ${dateFr(META.built_at)}.</p></div>
  <div class="card"><h3>Comment le score d'affinité est calculé</h3>
  <p>Pour chaque question où tu as répondu et où le candidat a une position, l'écart entre vous va de 0 (même position) à 4 (de −− à ++). La question rapporte <span class="mono">4 − écart</span> points sur 4 ; toutes les questions comptent autant.</p>
  <p class="mono">score = Σ (4 − |toi − candidat|) ÷ (4 × nombre de questions)</p>
@@ -527,7 +530,7 @@ document.addEventListener("click",e=>{
 
 Promise.all(["questions","affaires","factchecks","meta","europarl","an"].map(n=>fetch(`data/${n}.json`).then(r=>{if(!r.ok)throw new Error(n);return r.json()})))
 .then(([q,a,f,m,ep,an])=>{Q=q;AFF=a;FC=f;META=m;EP=ep;AN=an;
- document.getElementById("stamp").textContent=`Données du ${m.built_at}.`;
+ document.getElementById("stamp").textContent=`Données du ${dateFr(m.built_at)}.`;
  renderCartes();renderThemes();renderEP();renderJustice();renderFC();renderContro();renderMethode();renderParcours();
  show((location.hash||"").slice(1)||"accueil",false);})
 .catch(err=>{document.getElementById("v-accueil").hidden=true;document.getElementById("v-themes").hidden=false;document.getElementById("v-themes").innerHTML=`<p class="note">Les données n'ont pas pu être chargées (${esc(err.message)}). Recharge la page ; si le problème persiste, les fichiers de données manquent dans la publication.</p>`});
