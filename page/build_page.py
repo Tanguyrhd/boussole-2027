@@ -16,6 +16,25 @@ DOMAIN = "boussolepresidentielle.fr"
 # Mesure d'audience GoatCounter (sans cookie) : code du compte, soit <code>.goatcounter.com.
 # Ajoutée seulement au site public (docs/), pas à la version artifact. Mettre None pour la retirer.
 GOATCOUNTER = "boussolepresidentielle"
+# Aperçu du lien partagé (LinkedIn, WhatsApp, Slack...) : balises Open Graph lues par ces services.
+# L'image est une capture de l'accueil sans nom de candidat : elle reste juste si la liste change.
+# Les adresses doivent être absolues, donc pas de balises d'adresse ni d'image si DOMAIN vaut None.
+PARTAGE_TITRE = "Boussole 2027 : s'y retrouver avant la présidentielle"
+PARTAGE_TEXTE = "Les positions des candidats, les votes de leurs partis et un test pour te situer. Site indépendant : il ne dit pas pour qui voter."
+PARTAGE_IMAGE = "apercu.png"  # 1200 x 630, dans page/, copiée dans docs/
+OPEN_GRAPH = f"""<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Boussole 2027">
+<meta property="og:title" content="{PARTAGE_TITRE}">
+<meta property="og:description" content="{PARTAGE_TEXTE}">
+""" + (f"""<meta property="og:url" content="https://{DOMAIN}/">
+<meta property="og:image" content="https://{DOMAIN}/{PARTAGE_IMAGE}">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Accueil de Boussole 2027 : une boussole suit une route jusqu'à l'urne">
+<meta name="twitter:card" content="summary_large_image">
+""" if DOMAIN else "")
 r = lambda n: (P / n).read_text(encoding="utf-8")
 inner_head = r("head.html") + r("base.css") + "\n" + r("extra.css") + "\n" + r("design.css")
 inner_body = r("body.html") + "\n<script>\n" + r("glossaire.js") + r("app.js") + r("cartes.js") + r("programmes.js") + r("bios.js") + r("parcours.js") + "\n</script>\n"
@@ -64,9 +83,11 @@ def copy_data(dest):
 copy_data(P)
 # 2. version GitHub Pages
 SITE.mkdir(exist_ok=True)
-static = STATIC_HEAD + inner_head.replace('<meta name="claude:viewport-fit-sides" content="cover">\n', "") \
+# Balises de partage placées avant le CSS : certains robots ne lisent que le début de la page.
+static = STATIC_HEAD.replace("<style>", OPEN_GRAPH + "<style>", 1) + inner_head.replace('<meta name="claude:viewport-fit-sides" content="cover">\n', "") \
          + ANALYTICS + "</head>\n<body>\n" + inner_body.replace("\n<script>", FOOTER.replace("{compteur}", COMPTEUR) + "<script>", 1) + "</body>\n</html>\n"
 (SITE / "index.html").write_text(static, encoding="utf-8")
+shutil.copy(P / PARTAGE_IMAGE, SITE / PARTAGE_IMAGE)
 (SITE / ".nojekyll").write_text("", encoding="utf-8")  # GitHub Pages sert les fichiers tels quels
 if DOMAIN:
     (SITE / "CNAME").write_text(DOMAIN + "\n", encoding="utf-8")
