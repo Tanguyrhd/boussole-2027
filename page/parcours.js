@@ -55,6 +55,7 @@ function renderParcours(){
  <section class="pst dk r" id="p-qui" data-l="Les candidats"><div class="box wbox">
   <span class="etape">Étape 1</span><h2 class="rv">Qui se présente ?</h2>
   <p class="muted rv">Dix candidats déclarés, placés de la gauche vers la droite comme dans l'hémicycle. Touche un panneau pour découvrir qui il ou elle est.</p>
+  <p class="muted rv">Ce ne sont pas tous les candidats déclarés : ces dix ont été choisis surtout d'après les sondages. <button class="linkbtn" data-goview="methode">Comment ils ont été choisis</button></p>
   <div class="phemi" id="phemi">${pSigns()}</div></div></section>
  <section class="pst" id="p-change" data-l="Leurs mesures"><div class="box">
   <span class="etape">Étape 2</span><h2 class="rv">Ce qu'ils changeraient</h2>
