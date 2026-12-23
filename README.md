@@ -4,7 +4,9 @@ Comparateur personnel et sourcé de la présidentielle française de 2027.
 
 **Site : https://boussolepresidentielle.fr/**
 
-Page personnelle, non affiliée à un parti ni à un média. Elle porte `noindex` : elle n'apparaît pas dans les moteurs de recherche, mais toute personne ayant le lien peut l'ouvrir.
+Page personnelle, non affiliée à un parti ni à un média. Elle est indexable par les moteurs de recherche.
+
+L'aperçu affiché quand on partage le lien (titre, texte, image) se règle dans `page/build_page.py` (constantes `PARTAGE_*`) ; l'image est `page/apercu.png`.
 
 ## Ce que contient le site
 
